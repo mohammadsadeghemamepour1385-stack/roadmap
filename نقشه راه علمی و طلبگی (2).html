@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نقشه راه علمی و طلبگی؛ از مبانی تا نظریه‌پردازی و حل مسائل جامعه</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0f1e36;
+      --navy-light: #1a2f52;
+      --cream: #f8f5ef;
+      --cream-dark: #ede7da;
+      --green: #1b4d3e;
+      --green-light: #266955;
+      --gold: #c8a45d;
+      --gold-soft: #f5ebd6;
+      --slate: #526075;
+      --text: #1c2430;
+      --white: #ffffff;
+      --border: #e2dacb;
+      --danger: #b83333;
+      --danger-soft: #fdecec;
+      --warning: #b87a14;
+      --warning-soft: #fef6e4;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 30, 54, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Layout */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 270px;
+      background: var(--navy);
+      color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      z-index: 100;
+      transition: transform 0.25s ease;
+      border-left: 1px solid rgba(200, 164, 93, 0.25);
+    }
+    .sidebar-brand {
+      padding: 20px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      background: linear-gradient(160deg, var(--navy) 0%, #152949 100%);
+    }
+    .sidebar-brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.5;
+    }
+    .sidebar-brand p {
+      font-size: 0.74rem;
+      color: #c9d4e4;
+      margin-top: 4px;
+    }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 24px;
+    }
+    .nav-group-label {
+      font-size: 0.7rem;
+      color: #8fa3bf;
+      padding: 10px 12px 4px;
+      font-weight: 600;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 3px;
+      border: none;
+      background: transparent;
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.86rem;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: right;
+      transition: all 0.18s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+    .nav-item.active {
+      background: linear-gradient(90deg, var(--green) 0%, #23634f 100%);
+      color: var(--white);
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      border-right: 3px solid var(--gold);
+    }
+
+    .main-area {
+      flex: 1;
+      margin-right: 270px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: rgba(248, 245, 239, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .menu-toggle {
+      display: none;
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .search-box {
+      position: relative;
+      width: 280px;
+      max-width: 100%;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+    .search-results {
+      position: absolute;
+      top: 105%;
+      right: 0;
+      left: 0;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(15,30,54,0.16);
+      max-height: 320px;
+      overflow-y: auto;
+      z-index: 150;
+      display: none;
+    }
+    .search-item {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f0ebe0;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .search-item:hover { background: var(--cream); }
+
+    .content {
+      padding: 22px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Components */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .page-title { font-size: 1.35rem; font-weight: 800; color: var(--navy); }
+    .page-sub { font-size: 0.85rem; color: var(--slate); margin-top: 3px; }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--navy); }
+
+    .grid { display: grid; gap: 16px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-top: 3px solid var(--navy);
+    }
+    .kpi-card.green { border-top-color: var(--green); }
+    .kpi-card.gold { border-top-color: var(--gold); }
+    .kpi-label { font-size: 0.78rem; color: var(--slate); font-weight: 600; }
+    .kpi-val { font-size: 1.35rem; font-weight: 800; color: var(--navy); }
+    .kpi-sub { font-size: 0.75rem; color: var(--green); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-green { background: var(--green); color: var(--white); }
+    .btn-green:hover { background: var(--green-light); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-gold:hover { filter: brightness(0.95); }
+    .btn-outline { background: var(--white); color: var(--navy); border-color: var(--border); }
+    .btn-outline:hover { background: var(--cream); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #f5c6c6; }
+    .btn-danger:hover { background: #fad6d6; }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 8px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-navy { background: #e8eef7; color: var(--navy); }
+    .badge-green { background: #e3f2ec; color: var(--green); }
+    .badge-gold { background: var(--gold-soft); color: #87631e; }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--cream-dark);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green) 0%, var(--gold) 100%);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Hero Focus Box */
+    .hero-focus {
+      background: linear-gradient(135deg, var(--navy) 0%, #173055 60%, var(--green) 100%);
+      color: var(--white);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(15, 30, 54, 0.16);
+      border: 1px solid rgba(200, 164, 93, 0.35);
+    }
+    .hero-focus.exam-hero {
+      background: linear-gradient(135deg, #4b2c0a 0%, #7d4e15 60%, #1b4d3e 100%);
+    }
+
+    /* Exam Switch Banner */
+    .exam-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--warning-soft);
+      border: 1.5px solid #e7c17a;
+      margin-bottom: 16px;
+    }
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+    .switch-wrap input { width: 18px; height: 18px; accent-color: var(--warning); cursor: pointer; }
+
+    /* Tasks & Timeline */
+    .task-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--white);
+      margin-bottom: 10px;
+      transition: border-color 0.15s;
+    }
+    .task-row:hover { border-color: var(--gold); }
+    .task-row.done { background: #f6fbf8; border-color: #cde5da; opacity: 0.88; }
+    .task-row.done .task-title { text-decoration: line-through; color: var(--slate); }
+    .task-title { font-weight: 700; font-size: 0.92rem; color: var(--navy); }
+    .task-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; font-size: 0.75rem; color: var(--slate); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+
+    /* Forms */
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--white);
+      color: var(--text);
+      width: 100%;
+    }
+    textarea { min-height: 78px; resize: vertical; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    /* Tree & Timeline */
+    .tree-node {
+      border-right: 2px solid var(--gold);
+      padding-right: 14px;
+      margin: 8px 0 8px 0;
+    }
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 0.83rem;
+      margin-bottom: 14px;
+      border: 1px solid;
+    }
+    .alert-warning { background: var(--warning-soft); border-color: #e6c278; color: #7a4f0a; }
+    .alert-danger { background: var(--danger-soft); border-color: #f0b5b5; color: var(--danger); }
+    .alert-info { background: #eef4fc; border-color: #c2d6f2; color: var(--navy); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 30, 54, 0.55);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--white);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 11px 18px;
+      border-radius: 12px;
+      border-right: 4px solid var(--gold);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+      z-index: 500;
+      font-size: 0.84rem;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    /* Weekly table */
+    .week-grid { display: grid; grid-template-columns: repeat(7, minmax(175px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+    .day-col { background: var(--cream); border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-height: 220px; }
+    .day-col.today-col { border: 2px solid var(--green); background: #f2faf6; }
+
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 90; }
+
+    @media (max-width: 1024px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.open { display: block; }
+      .main-area { margin-right: 0; }
+      .menu-toggle { display: inline-flex; }
+      .grid-2, .grid-3, .grid-4, .form-grid { grid-template-columns: 1fr; }
+      .content { padding: 14px; }
+    }
+    @media print {
+      .sidebar, .topbar, .no-print, .btn { display: none !important; }
+      .main-area { margin-right: 0 !important; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <h1>نقشه راه علمی و طلبگی</h1>
+        <p>از مبانی تا نظریه‌پردازی و حل مسائل جامعه</p>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button class="menu-toggle" onclick="toggleSidebar(true)">☰ منو</button>
+          <div class="search-box">
+            <input type="text" id="globalSearch" placeholder="جست‌وجوی سراسری (وظایف، کتاب‌ها، پژوهش‌ها...)" oninput="handleGlobalSearch(this.value)" />
+            <div class="search-results" id="searchResults"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="badge badge-gold" id="topStartBadge"></span>
+          <button class="btn btn-sm btn-outline no-print" onclick="window.print()">🖨️ چاپ</button>
+          <button class="btn btn-sm btn-green no-print" onclick="navigate('daily')">📅 برنامه امروز</button>
+        </div>
+      </header>
+
+      <main class="content" id="appContent"></main>
+    </div>
+  </div>
+
+  <!-- General Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle" style="font-size:1.05rem;color:var(--navy);"></h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal()">✕ بستن</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================================
+       1. CONSTANTS, DATES & NAVIGATION
+       ========================================================================= */
+    const STORAGE_KEY = 'hawza_roadmap_v5_complete';
+    const PERSIAN_DAYS = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+    const CATEGORIES = ['فقه', 'علوم اسلامی', 'علوم انسانی و اجتماعی', 'روش تحقیق و نظریه‌پردازی', 'پژوهش', 'مهارت‌ها', 'عمومی'];
+    const PRIORITIES = ['ضروری', 'مهم', 'عادی', 'اختیاری'];
+
+    function toISODate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function todayISO() { return toISODate(new Date()); }
+    function addDays(iso, days) {
+      const d = new Date(iso + 'T12:00:00');
+      d.setDate(d.getDate() + days);
+      return toISODate(d);
+    }
+    function formatPersianDate(iso) {
+      try {
+        const d = new Date(iso + 'T12:00:00');
+        const dayName = PERSIAN_DAYS[d.getDay()];
+        const jalali = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric' }).format(d);
+        return `${dayName}، ${jalali}`;
+      } catch (e) {
+        return iso;
+      }
+    }
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    const NAV_ITEMS = [
+      { group: 'مدیریت کلان و زمان' },
+      { id: 'dashboard', label: '۱. داشبورد اصلی', icon: '🏛️' },
+      { id: 'roadmap', label: '۲. نقشه راه هفت‌ساله', icon: '🗺️' },
+      { id: 'yearly', label: '۳. برنامه سالانه', icon: '📆' },
+      { id: 'monthly', label: '۴. برنامه ماهانه', icon: '🗓️' },
+      { id: 'weekly', label: '۵. برنامه هفتگی', icon: '📋' },
+      { id: 'daily', label: '۶. برنامه روزانه', icon: '⏰' },
+      { group: 'چهار محور دانش و مهارت' },
+      { id: 'fiqh', label: '۷. مسیر فقه (محور مستقل)', icon: '⚖️' },
+      { id: 'islamic', label: '۸. علوم اسلامی', icon: '🕌' },
+      { id: 'social', label: '۹. علوم انسانی و اجتماعی', icon: '🌍' },
+      { id: 'theory', label: '۱۰. روش تحقیق و نظریه‌پردازی', icon: '🔬' },
+      { id: 'skills', label: '۱۱. مهارت‌ها', icon: '🎯' },
+      { group: 'پژوهش، منابع و تحلیل' },
+      { id: 'research', label: '۱۲. دفتر پژوهش', icon: '📝' },
+      { id: 'issues', label: '۱۳. دفتر مسائل اجتماعی', icon: '🧩' },
+      { id: 'library', label: '۱۴. کتابخانه شخصی', icon: '📚' },
+      { id: 'reports', label: '۱۵. گزارش عملکرد', icon: '📊' },
+      { id: 'settings', label: '۱۶. تنظیمات و سرور', icon: '⚙️' }
+    ];
+
+    const UI = {
+      page: 'dashboard',
+      selectedDate: addDays(todayISO(), 1),
+      selectedYear: 1,
+      selectedMonth: 1,
+      roadmapView: 'timeline',
+      fiqhTab: 'edu',
+      libraryFilterStatus: 'همه',
+      issueSearch: '',
+      syncStatus: 'آماده'
+    };
+
+    /* =========================================================================
+       2. DEFAULT DATA (TAILORED TO USER'S ACTUAL STUDY & RESEARCH PATH)
+       ========================================================================= */
+    function buildDefaultState() {
+      const tomorrow = addDays(todayISO(), 1);
+      const day2 = addDays(tomorrow, 1);
+      const day3 = addDays(tomorrow, 2);
+
+      return {
+        settings: {
+          startDate: tomorrow,
+          dailyFreeMinutes: 360,
+          currentYear: 1,
+          currentMonth: 1,
+          cloudProvider: 'gist',
+          gistToken: '',
+          gistId: '',
+          supabaseUrl: '',
+          supabaseKey: '',
+          autoSync: false
+        },
+        fixedHabits: [
+          { id: 'fh1', title: 'مطالعه نهج‌البلاغه', target: '۳۰ دقیقه', minutes: 30, category: 'علوم اسلامی' },
+          { id: 'fh2', title: 'مطالعه فقه ۱', target: '۳۰ دقیقه', minutes: 30, category: 'فقه' },
+          { id: 'fh3', title: 'مطالعه فقه ۲', target: '۳۰ دقیقه', minutes: 30, category: 'فقه' },
+          { id: 'fh4', title: 'مطالعه اصول', target: '۴۰ دقیقه', minutes: 40, category: 'علوم اسلامی' },
+          { id: 'fh5', title: 'قرائت قرآن', target: '۵ صفحه', minutes: 25, category: 'علوم اسلامی' }
+        ],
+        fixedLogs: {}, // { 'YYYY-MM-DD': { fh1: { done: false, actualMinutes: 0, note: '' } } }
+        examDays: {},  // { 'YYYY-MM-DD': true/false }
+        examTasks: [
+          {
+            id: 'et1', date: tomorrow, title: 'مرور جزوه و آمادگی امتحان (نمونه حالت امتحانی)',
+            startTime: '09:00', duration: 90, type: 'امتحانی', done: false, note: ''
+          }
+        ],
+        dailyEvaluations: {}, // { 'YYYY-MM-DD': { doneText, learned, issue, compensate, achievement, score } }
+        monthlyGoals: [
+          { id: 'mg1', year: 1, month: 1, title: 'اتمام نیمه دوم کتاب معرفت‌شناسی (مجتبی مصباح)', category: 'علوم اسلامی', detail: 'مطالعه ۱۵۰ صفحه باقی‌مانده از صفحه ۱۵۱ تا ۳۰۰ با خلاصه‌برداری' },
+          { id: 'mg2', year: 1, month: 1, title: 'پیشبرد پژوهش اصولی «حقیقت حکم شرعی و رابطه آن با عالم تکوین»', category: 'پژوهش', detail: 'بررسی دیدگاه‌های متفاوت در حقیقت حکم شرعی و باب ملاکات (با نمونه نماز و روزه)' },
+          { id: 'mg3', year: 1, month: 1, title: 'آشنایی مقدماتی با جامعه‌شناسی (آنتونی گیدنز)', category: 'علوم انسانی و اجتماعی', detail: 'مطالعه فصل اول و یادداشت‌برداری مفاهیم پایه' },
+          { id: 'mg4', year: 1, month: 2, title: 'مطالعه کامل کتاب «مکتب امام راحل و شهید»', category: 'علوم اسلامی', detail: 'کتاب دوم در صف مطالعه پس از اتمام معرفت‌شناسی' },
+          { id: 'mg5', year: 1, month: 3, title: 'مطالعه تحلیلی کتاب «جامعه و تاریخ» شهید مطهری', category: 'علوم اسلامی', detail: 'کتاب سوم در صف مطالعه همراه با تحلیل مسائل اجتماعی' }
+        ],
+        tasks: [
+          {
+            id: 't1', title: 'اتمام نیمه دوم کتاب معرفت‌شناسی (مجتبی مصباح)', date: tomorrow,
+            startTime: '08:30', endTime: '09:30', duration: 60, category: 'علوم اسلامی',
+            priority: 'ضروری', status: 'انجام‌نشده',
+            description: 'مطالعه ۱۵۰ صفحه باقی‌مانده از صفحه ۱۵۱ تا ۳۰۰ با خلاصه‌برداری',
+            goal: 'اتمام نیمه دوم معرفت‌شناسی', output: 'مطالعه ۱۵ صفحه + ۳ نکته کلیدی',
+            linkedYear: 1, linkedMonth: 1, linkedMonthlyGoalId: 'mg1',
+            sourceLink: '', recurrence: 'روزانه', reportNote: '', isCustomized: false
+          },
+          {
+            id: 't2', title: 'پیشبرد پژوهش اصولی «حقیقت حکم شرعی و رابطه آن با عالم تکوین»', date: tomorrow,
+            startTime: '10:30', endTime: '11:30', duration: 60, category: 'پژوهش',
+            priority: 'ضروری', status: 'انجام‌نشده',
+            description: 'بررسی دیدگاه‌های متفاوت در حقیقت حکم شرعی و باب ملاکات (با نمونه نماز و روزه)',
+            goal: 'فیش‌برداری اقوال اصولیین در باب ملاکات احکام', output: 'ثبت ۲ فیش مستند از منابع اصولی',
+            linkedYear: 1, linkedMonth: 1, linkedMonthlyGoalId: 'mg2',
+            sourceLink: '', recurrence: 'هفتگی', reportNote: '', isCustomized: false
+          },
+          {
+            id: 't3', title: 'آشنایی مقدماتی با جامعه‌شناسی (آنتونی گیدنز)', date: day2,
+            startTime: '16:00', endTime: '17:00', duration: 60, category: 'علوم انسانی و اجتماعی',
+            priority: 'مهم', status: 'انجام‌نشده',
+            description: 'مطالعه فصل اول و یادداشت‌برداری مفاهیم پایه',
+            goal: 'تقویت نگاه جامعه‌شناختی', output: 'خلاصه ۱۰ صفحه',
+            linkedYear: 1, linkedMonth: 1, linkedMonthlyGoalId: 'mg3',
+            sourceLink: '', recurrence: 'هفتگی', reportNote: '', isCustomized: false
+          },
+          {
+            id: 't4', title: 'تمرین نویسندگی تحلیلی و یادداشت‌برداری', date: day3,
+            startTime: '17:30', endTime: '18:15', duration: 45, category: 'مهارت‌ها',
+            priority: 'عادی', status: 'انجام‌نشده',
+            description: 'نگارش یک یادداشت کوتاه تحلیلی درباره مباحث خوانده‌شده هفته',
+            goal: 'ایجاد عادت نویسندگی', output: 'یادداشت ۴۰۰ کلمه‌ای',
+            linkedYear: 1, linkedMonth: 1, linkedMonthlyGoalId: '',
+            sourceLink: '', recurrence: 'هفتگی', reportNote: '', isCustomized: false
+          }
+        ],
+        years: [
+          {
+            id: 1, title: 'سال اول: ساختن بنیان‌های علمی و قدرت تحلیل',
+            goals: [
+              { id: 'y1g1', text: 'اتمام نیمه دوم کتاب «معرفت‌شناسی» مجتبی مصباح (۵۰٪ انجام‌شده)', done: false },
+              { id: 'y1g2', text: 'مطالعه کتاب «مکتب امام راحل و شهید» و سپس «جامعه و تاریخ» شهید مطهری', done: false },
+              { id: 'y1g3', text: 'اجرای پژوهش اصولی «حقیقت حکم شرعی و رابطه آن با عالم تکوین» (باب ملاکات)', done: false },
+              { id: 'y1g4', text: 'تقویت منطق، استدلال، فقه ۱ و ۲ و اصول فقه', done: false },
+              { id: 'y1g5', text: 'آشنایی با جامعه‌شناسی مقدماتی و ایجاد عادت نویسندگی', done: false }
+            ],
+            projects: [
+              { id: 'y1p1', text: 'پژوهش اصولی: حقیقت حکم شرعی و رابطه آن با عالم تکوین (با نمونه نماز و روزه)', done: false },
+              { id: 'y1p2', text: 'خلاصه‌برداری کامل معرفت‌شناسی، مکتب امام راحل و جامعه و تاریخ', done: false },
+              { id: 'y1p3', text: 'انتخاب و تحلیل سه مسئله اجتماعی', done: false }
+            ]
+          },
+          {
+            id: 2, title: 'سال دوم: تعمیق مبانی فلسفی و اسلامی',
+            goals: [
+              { id: 'y2g1', text: 'فلسفه اسلامی و معرفت‌شناسی پیشرفته', done: false },
+              { id: 'y2g2', text: 'کلام اسلامی، تفسیر و علوم حدیث', done: false },
+              { id: 'y2g3', text: 'شناخت عمیق‌تر علوم اجتماعی و روان‌شناسی اجتماعی', done: false }
+            ],
+            projects: [{ id: 'y2p1', text: 'مقاله مبانی فلسفی و انسان‌شناسی اسلامی', done: false }]
+          },
+          {
+            id: 3, title: 'سال سوم: روش تحقیق و پژوهش میدانی',
+            goals: [
+              { id: 'y3g1', text: 'روش تحقیق کیفی و کمی، مصاحبه و مشاهده', done: false },
+              { id: 'y3g2', text: 'تحلیل داده و شناخت مسائل واقعی جامعه', done: false }
+            ],
+            projects: [{ id: 'y3p1', text: 'اجرای پروژه پژوهش میدانی اجتماعی', done: false }]
+          },
+          {
+            id: 4, title: 'سال چهارم: شناخت و نقد نظریه‌های اجتماعی',
+            goals: [
+              { id: 'y4g1', text: 'مطالعه نظریه‌های جامعه‌شناسی (دورکیم، وبر، مارکس)', done: false },
+              { id: 'y4g2', text: 'فلسفه علوم اجتماعی و نقد نظریه‌ها از منظر اسلامی', done: false }
+            ],
+            projects: [{ id: 'y4p1', text: 'نقد تطبیقی یک نظریه اجتماعی از منظر اسلامی', done: false }]
+          },
+          {
+            id: 5, title: 'سال پنجم: انتخاب مسئله تخصصی',
+            goals: [
+              { id: 'y5g1', text: 'انتخاب مسئله محوری و مطالعه عمیق ادبیات پژوهشی', done: false },
+              { id: 'y5g2', text: 'بررسی دیدگاه‌های اسلامی و معاصر و نگارش مقالات تخصصی', done: false }
+            ],
+            projects: [{ id: 'y5p1', text: 'تدوین دو مقاله علمی-پژوهشی در مسئله تخصصی', done: false }]
+          },
+          {
+            id: 6, title: 'سال ششم: نظریه‌پردازی',
+            goals: [
+              { id: 'y6g1', text: 'طراحی چارچوب نظری و ساخت مدل مفهومی', done: false },
+              { id: 'y6g2', text: 'تدوین فرضیه‌ها، نقد و اصلاح نظریه', done: false }
+            ],
+            projects: [{ id: 'y6p1', text: 'ارائه پیش‌نویس نظریه و مدل مفهومی', done: false }]
+          },
+          {
+            id: 7, title: 'سال هفتم: آزمون نظریه و ارائه محصول علمی',
+            goals: [
+              { id: 'y7g1', text: 'آزمون نظریه در میدان اجتماعی و ارائه الگوی کاربردی', done: false },
+              { id: 'y7g2', text: 'تدوین کتاب یا مجموعه مقالات و انتشار نتایج پژوهش', done: false }
+            ],
+            projects: [{ id: 'y7p1', text: 'انتشار کتاب نهایی و الگوی حل مسئله', done: false }]
+          }
+        ],
+        monthlyPlans: {
+          '1-1': {
+            books: 'معرفت‌شناسی (مجتبی مصباح — ادامه از صفحه ۱۵۱ تا ۳۰۰)',
+            chapters: '۱۵۰ صفحه باقی‌مانده معرفت‌شناسی + ۵ صفحه قرآن روزانه',
+            fiqhGoals: 'نظم کامل در فقه ۱ و ۲، مباحثه و مرور ادله احکام',
+            researchGoals: 'پیشبرد پژوهش اصولی «حقیقت حکم شرعی و رابطه آن با عالم تکوین» (باب ملاکات؛ نمونه نماز و روزه)',
+            skillGoals: 'نویسندگی تحلیلی منظم و تمرین زبان عربی',
+            endReport: ''
+          },
+          '1-2': {
+            books: 'مکتب امام راحل و شهید (۲۸۰ صفحه)',
+            chapters: 'مطالعه کامل کتاب مکتب امام راحل و شهید در ۴ هفته',
+            fiqhGoals: 'بررسی قواعد فقهی مرتبط با مسائل اجتماعی',
+            researchGoals: 'تکمیل فیش‌های پژوهش اصولی و تدوین ساختار مقاله',
+            skillGoals: 'تحلیل تاریخی و یادداشت‌نویسی',
+            endReport: ''
+          },
+          '1-3': {
+            books: 'جامعه و تاریخ (شهید مرتضی مطهری — ۳۲۰ صفحه)',
+            chapters: 'فصول اصالت فرد یا جامعه و سنت‌های تاریخ',
+            fiqhGoals: 'پیوند فقه اجتماعی با مباحث جامعه‌شناسی',
+            researchGoals: 'تحلیل ۳ مسئله اجتماعی با مبانی شهید مطهری',
+            skillGoals: 'مقاله‌نویسی مقدماتی',
+            endReport: ''
+          }
+        },
+        fiqhTracks: {
+          edu: [
+            { id: 'fe1', title: 'مطالعه منظم دروس فقه ۱', progress: 0, note: 'پیش‌مطالعه و پس‌مطالعه روزانه' },
+            { id: 'fe2', title: 'مطالعه منظم دروس فقه ۲', progress: 0, note: 'مباحثه و تقریرنویسی' },
+            { id: 'fe3', title: 'مرور منظم و بررسی ادله و مستندات احکام', progress: 0, note: '' }
+          ],
+          istidlali: [
+            { id: 'fi1', title: 'تقویت قدرت استنباط و شناخت ادله اربعه', progress: 0, note: '' },
+            { id: 'fi2', title: 'بررسی آیات‌الاحکام و روایات فقهی', progress: 0, note: '' },
+            { id: 'fi3', title: 'آشنایی با قواعد فقهی و تحلیل اقوال فقها', progress: 0, note: '' }
+          ],
+          social: [
+            { id: 'fs1', title: 'فقه خانواده، تعلیم و تربیت و مسائل اجتماعی', progress: 0, note: '' },
+            { id: 'fs2', title: 'فقه اقتصاد، فرهنگ و رسانه', progress: 0, note: '' },
+            { id: 'fs3', title: 'فقه سیاسی، حکومتی و فناوری‌های جدید', progress: 0, note: '' }
+          ],
+          modern: [
+            { id: 'fm1', title: 'شناسایی مسائل جدید و تفکیک موضوع‌شناسی از حکم‌شناسی', progress: 0, note: '' },
+            { id: 'fm2', title: 'بررسی نسبت فقه، زمان و مکان و ظرفیت قواعد فقهی', progress: 0, note: '' },
+            { id: 'fm3', title: 'مطالعه دیدگاه‌های امام خمینی و رهبر انقلاب درباره فقه پویا', progress: 0, note: '' }
+          ]
+        },
+        fiqhIssues: [
+          {
+            id: 'fq1',
+            title: 'نسبت ملاکات احکام (مصلحت و مفسده) با حقیقت حکم شرعی در عبادات',
+            topic: 'اصول فقه / فقه استدلالی',
+            statement: 'آیا احکام شرعی مانند نماز و روزه صرفاً اعتبار محض هستند یا کاشف از حقایق و آثار تکوینی در نفس انسان و جامعه؟',
+            subjectology: 'بررسی ابعاد تکوینی و تربیتی نماز و روزه و پیوند آن با اعتبار شرعی',
+            sources: 'کفایة الاصول، حلقات شهید صدر، المیزان',
+            opinions: 'دیدگاه مشهور اصولیین، دیدگاه علامه طباطبایی (اعتباریات)، دیدگاه شهید صدر',
+            rules: 'قاعده تبعیت احکام از مصالح و مفاسد در متعلقات',
+            initialAnalysis: 'پیوند عمیق میان تشریع و تکوین در نظام هدایت اسلامی وجود دارد.',
+            questions: 'مرز دقیق میان اعتبار شرعی و حقیقت تکوینی در عبادات چیست؟',
+            conclusion: 'در حال پژوهش (مرتبط با پژوهش اصلی اصولی)',
+            references: 'کفایه، المیزان، دروس فی علم الاصول',
+            ustadOpinion: 'نیاز به ثبت نظر استاد راهنما با استناد به منبع معتبر'
+          }
+        ],
+        pillars: {
+          islamic: [
+            { id: 'is1', title: 'منطق', progress: 0, note: 'مرور منطق مظفر' },
+            { id: 'is2', title: 'فلسفه اسلامی', progress: 0, note: 'بداية الحکمه' },
+            { id: 'is3', title: 'معرفت‌شناسی', progress: 50, note: 'نیمه اول کتاب معرفت‌شناسی مجتبی مصباح خوانده شده است (۱۵۰ از ۳۰۰ صفحه)' },
+            { id: 'is4', title: 'کلام اسلامی', progress: 0, note: '' },
+            { id: 'is5', title: 'اصول فقه', progress: 0, note: 'پژوهش فعال: حقیقت حکم شرعی و عالم تکوین' },
+            { id: 'is6', title: 'تفسیر قرآن', progress: 0, note: '' },
+            { id: 'is7', title: 'علوم حدیث', progress: 0, note: '' },
+            { id: 'is8', title: 'نهج‌البلاغه', progress: 0, note: 'برنامه ثابت روزانه ۳۰ دقیقه' },
+            { id: 'is9', title: 'تاریخ اسلام', progress: 0, note: '' },
+            { id: 'is10', title: 'انسان‌شناسی اسلامی', progress: 0, note: '' }
+          ],
+          social: [
+            { id: 'so1', title: 'جامعه‌شناسی', progress: 0, note: 'آنتونی گیدنز و بروس کوئن' },
+            { id: 'so2', title: 'روان‌شناسی', progress: 0, note: '' },
+            { id: 'so3', title: 'روان‌شناسی اجتماعی', progress: 0, note: 'دیوید مایرز' },
+            { id: 'so4', title: 'روان‌شناسی تربیتی', progress: 0, note: '' },
+            { id: 'so5', title: 'جامعه‌شناسی دین', progress: 0, note: '' },
+            { id: 'so6', title: 'مطالعات فرهنگی', progress: 0, note: '' },
+            { id: 'so7', title: 'تاریخ اجتماعی', progress: 0, note: '' },
+            { id: 'so8', title: 'اقتصاد مقدماتی', progress: 0, note: '' },
+            { id: 'so9', title: 'علوم سیاسی', progress: 0, note: '' },
+            { id: 'so10', title: 'اندیشه سیاسی', progress: 0, note: '' },
+            { id: 'so11', title: 'حکمرانی اسلامی', progress: 0, note: '' },
+            { id: 'so12', title: 'خانواده و تربیت نوجوان', progress: 0, note: '' },
+            { id: 'so13', title: 'تحولات هویتی نسل جدید', progress: 0, note: '' }
+          ],
+          theory: [
+            { id: 'th1', title: 'فلسفه علم', progress: 0, note: '' },
+            { id: 'th2', title: 'فلسفه علوم اجتماعی', progress: 0, note: '' },
+            { id: 'th3', title: 'روش تحقیق کیفی', progress: 0, note: '' },
+            { id: 'th4', title: 'روش تحقیق کمی', progress: 0, note: '' },
+            { id: 'th5', title: 'تفکر سیستمی', progress: 0, note: '' },
+            { id: 'th6', title: 'نظریه‌های اجتماعی', progress: 0, note: '' },
+            { id: 'th7', title: 'تحلیل گفتمان', progress: 0, note: '' },
+            { id: 'th8', title: 'تحلیل مفهومی', progress: 0, note: '' },
+            { id: 'th9', title: 'منطق پژوهش', progress: 0, note: '' },
+            { id: 'th10', title: 'نظریه‌پردازی اجتماعی', progress: 0, note: '' },
+            { id: 'th11', title: 'طراحی مدل مفهومی', progress: 0, note: '' },
+            { id: 'th12', title: 'ارزیابی نظریه‌ها', progress: 0, note: '' }
+          ]
+        },
+        skills: [
+          { id: 'sk1', title: 'نویسندگی تحلیلی', current: 2, target: 9, plan: 'نگارش ۳ یادداشت تحلیلی در هفته', project: 'مجموعه یادداشت‌های معرفت‌شناسی', eval: '', logs: 0 },
+          { id: 'sk2', title: 'مقاله‌نویسی', current: 2, target: 9, plan: 'تدوین مقاله اصولی حقیقت حکم شرعی', project: 'مقاله باب ملاکات', eval: '', logs: 0 },
+          { id: 'sk3', title: 'سخنرانی', current: 2, target: 8, plan: 'ارائه هفتگی ۱۰ دقیقه‌ای', project: '', eval: '', logs: 0 },
+          { id: 'sk4', title: 'مناظره', current: 1, target: 8, plan: 'تمرین نقد منصفانه در مباحثه', project: '', eval: '', logs: 0 },
+          { id: 'sk5', title: 'مصاحبه پژوهشی', current: 1, target: 8, plan: 'آشنایی با فنون مصاحبه عمیق', project: '', eval: '', logs: 0 },
+          { id: 'sk6', title: 'تحلیل تاریخی', current: 2, target: 8, plan: 'مطالعه تطبیقی تاریخ اسلام و معاصر', project: '', eval: '', logs: 0 },
+          { id: 'sk7', title: 'تحلیل رسانه', current: 2, target: 8, plan: 'بررسی هفتگی یک جریان رسانه‌ای', project: '', eval: '', logs: 0 },
+          { id: 'sk8', title: 'طراحی برنامه تربیتی', current: 1, target: 8, plan: '', project: '', eval: '', logs: 0 },
+          { id: 'sk9', title: 'مدیریت پروژه', current: 2, target: 8, plan: '', project: '', eval: '', logs: 0 },
+          { id: 'sk10', title: 'زبان عربی', current: 3, target: 9, plan: 'مطالعه متون اصولی و فقهی عربی', project: '', eval: '', logs: 0 },
+          { id: 'sk11', title: 'زبان انگلیسی', current: 2, target: 8, plan: 'واژگان تخصصی علوم اجتماعی', project: '', eval: '', logs: 0 },
+          { id: 'sk12', title: 'سواد هوش مصنوعی', current: 3, target: 8, plan: 'بهره‌گیری پژوهشی دقیق', project: '', eval: '', logs: 0 },
+          { id: 'sk13', title: 'تحلیل داده', current: 1, target: 7, plan: '', project: '', eval: '', logs: 0 }
+        ],
+        researches: [
+          {
+            id: 'res1',
+            title: 'حقیقت حکم شرعی و رابطه آن با عالم تکوین',
+            domain: 'اصول فقه / علوم اسلامی',
+            status: 'فعال',
+            deadline: addDays(tomorrow, 45),
+            mainIssue: 'بررسی دیدگاه‌های متفاوت در حقیقت حکم شرعی و باب ملاکات (با نمونه نماز و روزه).',
+            mainQuestion: 'حقیقت حکم شرعی چیست و چه نسبتی میان اعتبار تشریعی احکام (همچون نماز و روزه) و حقایق عالم تکوین و باب ملاکات برقرار است؟',
+            subQuestions: '۱. دیدگاه‌های اصلی اصولیین درباره حقیقت حکم شرعی کدام‌اند؟\n۲. نقش باب ملاکات (مصالح و مفاسد) در پیوند تشریع و تکوین چیست؟\n۳. این پیوند در مصادیق نماز و روزه چگونه تبیین می‌شود؟',
+            hypotheses: 'حکم شرعی صرفاً یک اعتبار قراردادی منقطع از واقعیت نیست، بلکه مبتنی بر ملاکات واقعی و دارای نسبت مستقیم با نظام تکوین و کمال نفس انسان است.',
+            sources: 'کفایة الاصول، حلقات شهید صدر، المیزان علامه طباطبایی، مصباح الاصول، مقالات باب ملاکات',
+            notes: 'پژوهش فعلی و محوری اصولی؛ تمرکز اولیه بر گردآوری اقوال در حقیقت حکم شرعی و نمونه نماز و روزه.',
+            method: 'توصیفی - تحلیلی و تطبیقی با تکیه بر متون اصولی و تفسیری',
+            conclusion: '',
+            links: '',
+            steps: [
+              { id: 'rs1', text: 'تبیین صورت مسئله و جمع‌آوری دیدگاه‌ها درباره حقیقت حکم شرعی', done: false },
+              { id: 'rs2', text: 'بررسی باب ملاکات و تبعیت احکام از مصالح و مفاسد', done: false },
+              { id: 'rs3', text: 'مطالعه موردی و تطبیقی بر نمونه نماز و روزه', done: false },
+              { id: 'rs4', text: 'تحلیل نهایی رابطه تشریع با عالم تکوین و تدوین مقاله', done: false }
+            ]
+          }
+        ],
+        socialIssues: [
+          {
+            id: 'soc1',
+            title: 'تحولات هویتی نسل جدید در مواجهه با فضای مجازی',
+            category: 'نوجوان و نسل جدید',
+            linkedResearchId: 'res1',
+            f1: 'تغییر سریع الگوهای هویتی و مرجعیت فکری در نوجوانان',
+            f2: 'نوجوانان، خانواده‌ها، مدارس و نهادهای فرهنگی',
+            f3: 'مشاهدات میدانی و پژوهش‌های پیمایشی فرهنگی',
+            f4: 'ضعف روایت‌گری بومی و غلبه رسانه‌های جهانی',
+            f5: 'تحلیل‌های صرفاً اقتصادی یا صرفاً تکنولوژیک',
+            f6: 'نیاز به بازتعریف هویت توحیدی با زبان و تجربه زیسته معاصر',
+            f7: 'ظرفیت فقه تربیتی و فقه رسانه',
+            f8: 'طراحی حلقه‌های تربیتی و تولید محتوای عمیق',
+            f9: 'اجرای پایلوت در یک مجموعه نوجوانی و ارزیابی نتایج',
+            f10: 'در حال بررسی و تکمیل'
+          }
+        ],
+        books: [
+          { id: 'b_maarefat', title: 'معرفت‌شناسی', author: 'مجتبی مصباح', domain: 'علوم اسلامی', priority: 'ضروری', status: 'در حال مطالعه', totalPages: 300, readPages: 150, chapters: 'نیمه اول خوانده شده؛ ادامه از صفحه ۱۵۱', summary: 'کتاب اول و فعلی مسیر مطالعاتی شما (۵۰٪ تکمیل‌شده)', notes: 'اولویت اول: اتمام ۱۵۰ صفحه باقی‌مانده', rating: 5, queueOrder: 1 },
+          { id: 'b_maktab', title: 'مکتب امام راحل و شهید', author: 'مبانی اندیشه امام و انقلاب', domain: 'علوم اسلامی', priority: 'ضروری', status: 'در صف مطالعه (کتاب بعدی)', totalPages: 280, readPages: 0, chapters: 'برنامه‌ریزی‌شده برای ماه دوم', summary: 'کتاب دوم در صف مطالعه پس از اتمام معرفت‌شناسی', notes: '', rating: 5, queueOrder: 2 },
+          { id: 'b_jameh', title: 'جامعه و تاریخ', author: 'شهید مرتضی مطهری', domain: 'علوم اسلامی', priority: 'ضروری', status: 'در صف مطالعه (کتاب سوم)', totalPages: 320, readPages: 0, chapters: 'اصالت فرد یا جامعه، سنت‌های تاریخ', summary: 'کتاب سوم در صف مطالعه پس از مکتب امام راحل و شهید', notes: '', rating: 5, queueOrder: 3 },
+          { id: 'b4', title: 'اصول فلسفه و روش رئالیسم', author: 'علامه طباطبایی / شهید مطهری', domain: 'علوم اسلامی', priority: 'مهم', status: 'شروع نشده', totalPages: 420, readPages: 0, chapters: 'مقالات ۱ تا ۵', summary: '', notes: '', rating: 5 },
+          { id: 'b5', title: 'انسان و سرنوشت', author: 'شهید مرتضی مطهری', domain: 'علوم اسلامی', priority: 'مهم', status: 'شروع نشده', totalPages: 160, readPages: 0, chapters: '', summary: '', notes: '', rating: 5 },
+          { id: 'b6', title: 'تعلیم و تربیت در اسلام', author: 'شهید مرتضی مطهری', domain: 'علوم اسلامی', priority: 'مهم', status: 'شروع نشده', totalPages: 280, readPages: 0, chapters: '', summary: '', notes: '', rating: 5 },
+          { id: 'b7', title: 'رشد', author: 'علی صفایی حائری', domain: 'علوم اسلامی', priority: 'مهم', status: 'شروع نشده', totalPages: 240, readPages: 0, chapters: '', summary: '', notes: '', rating: 5 },
+          { id: 'b8', title: 'قرآن کریم', author: 'کلام وحی', domain: 'علوم اسلامی', priority: 'ضروری', status: 'در حال مطالعه', totalPages: 604, readPages: 0, chapters: 'روزانه ۵ صفحه (برنامه ثابت)', summary: '', notes: '', rating: 5 },
+          { id: 'b9', title: 'نهج‌البلاغه', author: 'امیرالمؤمنین علی (ع)', domain: 'علوم اسلامی', priority: 'ضروری', status: 'در حال مطالعه', totalPages: 500, readPages: 0, chapters: 'روزانه ۳۰ دقیقه (برنامه ثابت)', summary: '', notes: '', rating: 5 },
+          { id: 'b10', title: 'جامعه‌شناسی', author: 'آنتونی گیدنز', domain: 'علوم انسانی و اجتماعی', priority: 'مهم', status: 'شروع نشده', totalPages: 750, readPages: 0, chapters: '', summary: '', notes: '', rating: 4 },
+          { id: 'b11', title: 'درآمدی بر جامعه‌شناسی', author: 'بروس کوئن', domain: 'علوم انسانی و اجتماعی', priority: 'عادی', status: 'شروع نشده', totalPages: 340, readPages: 0, chapters: '', summary: '', notes: '', rating: 4 },
+          { id: 'b12', title: 'روان‌شناسی اجتماعی', author: 'دیوید مایرز', domain: 'علوم انسانی و اجتماعی', priority: 'مهم', status: 'شروع نشده', totalPages: 620, readPages: 0, chapters: '', summary: '', notes: '', rating: 4 },
+          { id: 'b13', title: 'The Practice of Social Research', author: 'ارل ببی (Earl Babbie)', domain: 'روش تحقیق و نظریه‌پردازی', priority: 'مهم', status: 'شروع نشده', totalPages: 580, readPages: 0, chapters: '', summary: '', notes: '', rating: 5 }
+        ]
+      };
+    }
+
+    let STATE = loadState();
+    let syncTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || !parsed.settings || !Array.isArray(parsed.years)) {
+          return buildDefaultState();
+        }
+        return parsed;
+      } catch (e) {
+        return buildDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+        if (STATE.settings.autoSync) {
+          clearTimeout(syncTimer);
+          syncTimer = setTimeout(() => cloudPush(true), 1800);
+        }
+      } catch (e) {
+        showToast('خطا در ذخیره محلی اطلاعات');
+      }
+    }
+
+    function ensureFixedLogForDate(date) {
+      if (!STATE.fixedLogs[date]) STATE.fixedLogs[date] = {};
+      STATE.fixedHabits.forEach(h => {
+        if (!STATE.fixedLogs[date][h.id]) {
+          STATE.fixedLogs[date][h.id] = { done: false, actualMinutes: h.minutes, note: '' };
+        }
+      });
+      return STATE.fixedLogs[date];
+    }
+
+    /* =========================================================================
+       3. REAL STATISTICS CALCULATOR
+       ========================================================================= */
+    function computeStats() {
+      const start = STATE.settings.startDate;
+      const focusDate = UI.selectedDate;
+
+      // Active days since startDate
+      const activeDates = new Set();
+      Object.keys(STATE.fixedLogs).forEach(d => {
+        if (d >= start && Object.values(STATE.fixedLogs[d]).some(x => x.done)) activeDates.add(d);
+      });
+      STATE.tasks.forEach(t => { if (t.date >= start && t.status === 'انجام‌شده') activeDates.add(t.date); });
+
+      // Total study minutes
+      let totalMinutes = 0;
+      const domainMinutes = { 'فقه': 0, 'علوم اسلامی': 0, 'علوم انسانی و اجتماعی': 0, 'روش تحقیق و نظریه‌پردازی': 0, 'پژوهش': 0, 'مهارت‌ها': 0 };
+      Object.entries(STATE.fixedLogs).forEach(([d, logs]) => {
+        if (d < start) return;
+        STATE.fixedHabits.forEach(h => {
+          if (logs[h.id] && logs[h.id].done) {
+            const m = Number(logs[h.id].actualMinutes || h.minutes || 0);
+            totalMinutes += m;
+            if (domainMinutes[h.category] !== undefined) domainMinutes[h.category] += m;
+          }
+        });
+      });
+      STATE.tasks.forEach(t => {
+        if (t.date >= start && t.status === 'انجام‌شده') {
+          const m = Number(t.duration || 0);
+          totalMinutes += m;
+          if (domainMinutes[t.category] !== undefined) domainMinutes[t.category] += m;
+        }
+      });
+
+      // Focus day progress
+      const examOn = !!STATE.examDays[focusDate];
+      let todayPct = 0;
+      if (examOn) {
+        const et = STATE.examTasks.filter(x => x.date === focusDate);
+        todayPct = et.length ? Math.round((et.filter(x => x.done).length / et.length) * 100) : 0;
+      } else {
+        const fLogs = ensureFixedLogForDate(focusDate);
+        const fTotal = STATE.fixedHabits.length;
+        const fDone = STATE.fixedHabits.filter(h => fLogs[h.id]?.done).length;
+        const vTasks = STATE.tasks.filter(t => t.date === focusDate);
+        const vDone = vTasks.filter(t => t.status === 'انجام‌شده').length;
+        const all = fTotal + vTasks.length;
+        todayPct = all ? Math.round(((fDone + vDone) / all) * 100) : 0;
+      }
+
+      // Weekly progress (7 days starting from startDate or focusDate week)
+      let wDone = 0, wTotal = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(start, i);
+        if (STATE.examDays[d]) continue;
+        const fl = STATE.fixedLogs[d] || {};
+        wTotal += STATE.fixedHabits.length;
+        wDone += STATE.fixedHabits.filter(h => fl[h.id]?.done).length;
+        const vt = STATE.tasks.filter(t => t.date === d);
+        wTotal += vt.length;
+        wDone += vt.filter(t => t.status === 'انجام‌شده').length;
+      }
+      const weekPct = wTotal ? Math.round((wDone / wTotal) * 100) : 0;
+
+      // Pillar averages
+      const avg = arr => arr.length ? Math.round(arr.reduce((s, x) => s + Number(x.progress || 0), 0) / arr.length) : 0;
+      const fiqhAll = [...STATE.fiqhTracks.edu, ...STATE.fiqhTracks.istidlali, ...STATE.fiqhTracks.social, ...STATE.fiqhTracks.modern];
+      const fiqhPct = avg(fiqhAll);
+      const islamicPct = avg(STATE.pillars.islamic);
+      const socialPct = avg(STATE.pillars.social);
+      const theoryPct = avg(STATE.pillars.theory);
+      const skillsPct = STATE.skills.length ? Math.round(STATE.skills.reduce((s, k) => s + Math.min(100, (k.current / Math.max(1, k.target)) * 100), 0) / STATE.skills.length) : 0;
+
+      const allResSteps = STATE.researches.flatMap(r => r.steps || []);
+      const researchPct = allResSteps.length ? Math.round((allResSteps.filter(s => s.done).length / allResSteps.length) * 100) : 0;
+
+      const allYearGoals = STATE.years.flatMap(y => y.goals || []);
+      const yearGoalsPct = allYearGoals.length ? Math.round((allYearGoals.filter(g => g.done).length / allYearGoals.length) * 100) : 0;
+
+      const overallPct = Math.round((fiqhPct + islamicPct + socialPct + theoryPct + researchPct + yearGoalsPct) / 6);
+
+      // Overdue tasks (strictly >= startDate and < todayISO)
+      const today = todayISO();
+      const overdue = STATE.tasks.filter(t => t.date >= start && t.date < today && t.status !== 'انجام‌شده' && !STATE.examDays[t.date]);
+
+      return {
+        overallPct,
+        activeDays: activeDates.size,
+        todayPct,
+        weekPct,
+        monthPct: weekPct,
+        totalHours: (totalMinutes / 60).toFixed(1),
+        activeResearch: STATE.researches.filter(r => r.status === 'فعال').length,
+        readingBooks: STATE.books.filter(b => b.status === 'در حال مطالعه').length,
+        fiqhPct, islamicPct, socialPct, theoryPct, skillsPct, researchPct,
+        domainMinutes, overdue
+      };
+    }
+
+    /* =========================================================================
+       4. UI HELPERS (MODAL, CONFIRM, TOAST, NAVIGATION, SEARCH)
+       ========================================================================= */
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function openConfirmModal(title, message, onConfirm, confirmLabel = 'تأیید و اعمال', secondaryLabel = null, onSecondary = null) {
+      window.__confirmAction = onConfirm;
+      window.__secondaryAction = onSecondary;
+      openModal(title, `
+        <p style="font-size:0.9rem;line-height:1.8;margin-bottom:16px;">${message}</p>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          ${secondaryLabel ? `<button class="btn btn-gold" onclick="closeModal();window.__secondaryAction && window.__secondaryAction();">${secondaryLabel}</button>` : ''}
+          <button class="btn btn-green" onclick="closeModal();window.__confirmAction && window.__confirmAction();">${confirmLabel}</button>
+        </div>
+      `);
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarOverlay').classList.toggle('open', open);
+    }
+
+    function navigate(pageId) {
+      UI.page = pageId;
+      toggleSidebar(false);
+      renderSidebar();
+      renderPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebarNav');
+      nav.innerHTML = NAV_ITEMS.map(item => {
+        if (item.group) return `<div class="nav-group-label">${item.group}</div>`;
+        return `<button class="nav-item ${UI.page === item.id ? 'active' : ''}" onclick="navigate('${item.id}')">
+          <span>${item.icon}</span><span>${item.label}</span>
+        </button>`;
+      }).join('');
+      document.getElementById('topStartBadge').textContent = `شروع رسمی: ${formatPersianDate(STATE.settings.startDate)}`;
+    }
+
+    function handleGlobalSearch(q) {
+      const box = document.getElementById('searchResults');
+      const term = (q || '').trim().toLowerCase();
+      if (!term) { box.style.display = 'none'; return; }
+      const hits = [];
+      STATE.tasks.forEach(t => { if (t.title.toLowerCase().includes(term)) hits.push({ label: `وظیفه: ${t.title}`, page: 'daily', date: t.date }); });
+      STATE.books.forEach(b => { if (b.title.toLowerCase().includes(term) || b.author.toLowerCase().includes(term)) hits.push({ label: `کتاب: ${b.title} (${b.author})`, page: 'library' }); });
+      STATE.researches.forEach(r => { if (r.title.toLowerCase().includes(term)) hits.push({ label: `پژوهش: ${r.title}`, page: 'research' }); });
+      STATE.fiqhIssues.forEach(f => { if (f.title.toLowerCase().includes(term)) hits.push({ label: `مسئله فقهی: ${f.title}`, page: 'fiqh' }); });
+      STATE.socialIssues.forEach(s => { if (s.title.toLowerCase().includes(term)) hits.push({ label: `مسئله اجتماعی: ${s.title}`, page: 'issues' }); });
+
+      if (!hits.length) {
+        box.innerHTML = `<div class="search-item" style="color:var(--slate);">موردی یافت نشد.</div>`;
+      } else {
+        box.innerHTML = hits.slice(0, 12).map(h => `
+          <div class="search-item" onclick="${h.date ? `UI.selectedDate='${h.date}';` : ''}document.getElementById('searchResults').style.display='none';navigate('${h.page}')">
+            ${esc(h.label)}
+          </div>
+        `).join('');
+      }
+      box.style.display = 'block';
+    }
+
+    /* =========================================================================
+       5. SVG CHART HELPERS (PURE SVG, ZERO EXTERNAL LIBS)
+       ========================================================================= */
+    function renderBarChartSVG(items) {
+      const maxVal = Math.max(10, ...items.map(i => i.value));
+      const w = 520, h = 190, padB = 34, padT = 22;
+      const barW = Math.floor((w - 40) / items.length) - 12;
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+          ${items.map((it, idx) => {
+            const x = 25 + idx * (barW + 12);
+            const barH = Math.max(4, Math.round((it.value / maxVal) * (h - padB - padT)));
+            const y = h - padB - barH;
+            return `
+              <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${it.color || '#1b4d3e'}" />
+              <text x="${x + barW/2}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f1e36">${it.labelVal || it.value}</text>
+              <text x="${x + barW/2}" y="${h - 12}" text-anchor="middle" font-size="10" fill="#526075">${esc(it.label)}</text>
+            `;
+          }).join('')}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       6. PAGE RENDERERS (ALL 16 PAGES)
+       ========================================================================= */
+    function renderPage() {
+      const root = document.getElementById('appContent');
+      try {
+        const map = {
+          dashboard: renderDashboard,
+          roadmap: renderRoadmap,
+          yearly: renderYearly,
+          monthly: renderMonthly,
+          weekly: renderWeekly,
+          daily: renderDaily,
+          fiqh: renderFiqh,
+          islamic: () => renderPillarPage('islamic', '۸. محور اول: علوم اسلامی و مبانی نظری', 'تقویت بنیان‌های معرفتی، منطقی، فلسفی و اصولی'),
+          social: () => renderPillarPage('social', '۹. محور سوم: علوم انسانی و اجتماعی', 'شناخت دقیق جامعه، فرهنگ، خانواده و تحولات نسل جدید'),
+          theory: () => renderPillarPage('theory', '۱۰. محور چهارم: روش تحقیق و نظریه‌پردازی', 'توانمندسازی در پژوهش میدانی، مدل‌سازی مفهومی و نظریه‌پردازی'),
+          skills: renderSkills,
+          research: renderResearch,
+          issues: renderSocialIssues,
+          library: renderLibrary,
+          reports: renderReports,
+          settings: renderSettings
+        };
+        root.innerHTML = (map[UI.page] || renderDashboard)();
+      } catch (err) {
+        root.innerHTML = `<div class="card alert-danger">خطا در نمایش صفحه: ${esc(err.message)}</div>`;
+      }
+    }
+
+    /* --- 1. DASHBOARD --- */
+    function renderDashboard() {
+      const st = computeStats();
+      const focusDate = UI.selectedDate;
+      const examOn = !!STATE.examDays[focusDate];
+      const fLogs = ensureFixedLogForDate(focusDate);
+      const dayTasks = examOn
+        ? STATE.examTasks.filter(t => t.date === focusDate)
+        : STATE.tasks.filter(t => t.date === focusDate).sort((a,b) => (a.startTime||'').localeCompare(b.startTime||''));
+
+      const currentBook = STATE.books.find(b => b.id === 'b_maarefat') || STATE.books.find(b => b.status === 'در حال مطالعه');
+      const bookPct = currentBook && currentBook.totalPages ? Math.min(100, Math.round((currentBook.readPages / currentBook.totalPages) * 100)) : 0;
+      const activeRes = STATE.researches.find(r => r.status === 'فعال') || STATE.researches[0];
+
+      return `
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">داشبورد فرماندهی مسیر علمی و طلبگی</h2>
+            <p class="page-sub">چشم‌انداز ۷ ساله: متفکر دینی، نظریه‌پرداز اجتماعی و حل‌کننده مسائل انسان و جامعه با تکیه بر معارف اسلامی</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="openTaskModal()">+ وظیفه جدید</button>
+            <button class="btn btn-gold" onclick="navigate('monthly')">🗓️ مدیریت اهداف ماهانه</button>
+          </div>
+        </div>
+
+        ${st.overdue.length ? `<div class="alert-box alert-danger">⚠️ شما <strong>${st.overdue.length} وظیفه عقب‌افتاده</strong> (از تاریخ شروع رسمی به بعد) دارید. <button class="btn btn-sm btn-outline" onclick="navigate('weekly')">مدیریت و انتقال</button></div>` : ''}
+
+        <!-- KPI CARDS -->
+        <div class="grid grid-4" style="margin-bottom:18px;">
+          <div class="kpi-card">
+            <span class="kpi-label">پیشرفت کل مسیر علمی</span>
+            <span class="kpi-val">${st.overallPct}%</span>
+            <div class="progress-track"><div class="progress-fill" style="width:${st.overallPct}%"></div></div>
+          </div>
+          <div class="kpi-card green">
+            <span class="kpi-label">سال و ماه فعلی / روزهای فعال</span>
+            <span class="kpi-val">سال ${STATE.settings.currentYear} • ماه ${STATE.settings.currentMonth}</span>
+            <span class="kpi-sub">${st.activeDays} روز فعال • ${st.totalHours} ساعت مطالعه ثبت‌شده</span>
+          </div>
+          <div class="kpi-card gold">
+            <span class="kpi-label">پیشرفت روزانه / هفتگی</span>
+            <span class="kpi-val">${st.todayPct}% امروز</span>
+            <span class="kpi-sub">هفتگی: ${st.weekPct}% | ماهانه: ${st.monthPct}%</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">پژوهش و کتابخانه</span>
+            <span class="kpi-val">${st.activeResearch} پژوهش فعال</span>
+            <span class="kpi-sub">${st.readingBooks} کتاب در حال مطالعه</span>
+          </div>
+        </div>
+
+        <!-- ACTIVE READING QUEUE & RESEARCH SPOTLIGHT -->
+        <div class="grid grid-2" style="margin-bottom:18px;">
+          <div class="card" style="margin-bottom:0;border-right:4px solid var(--gold);">
+            <div class="card-header">
+              <h3 class="card-title">📖 مسیر مطالعاتی فعلی شما</h3>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <input type="number" id="dashPagesInput" value="10" min="1" max="150" style="width:66px;padding:4px 8px;" />
+                <button class="btn btn-sm btn-green" onclick="quickAddBookPages('${currentBook ? currentBook.id : 'b_maarefat'}', 'dashPagesInput')">+ ثبت صفحات</button>
+              </div>
+            </div>
+            ${currentBook ? `
+              <div style="margin-bottom:10px;">
+                <div style="display:flex;justify-content:space-between;font-weight:700;font-size:0.9rem;">
+                  <span>۱. ${esc(currentBook.title)} (${esc(currentBook.author)})</span>
+                  <span class="badge badge-green">${bookPct}%</span>
+                </div>
+                <div style="font-size:0.78rem;color:var(--slate);margin:3px 0 6px;">${currentBook.readPages} از ${currentBook.totalPages} صفحه خوانده شده</div>
+                <div class="progress-track"><div class="progress-fill" style="width:${bookPct}%"></div></div>
+              </div>
+            ` : ''}
+            <div style="font-size:0.8rem;color:var(--slate);display:flex;flex-direction:column;gap:4px;">
+              <div>۲. کتاب بعدی در صف: <strong>مکتب امام راحل و شهید</strong> (۰٪)</div>
+              <div>۳. کتاب سوم در صف: <strong>جامعه و تاریخ (شهید مطهری)</strong> (۰٪)</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;border-right:4px solid var(--green);">
+            <div class="card-header">
+              <h3 class="card-title">📝 پژوهش فعال اصلی (اصولی)</h3>
+              <button class="btn btn-sm btn-outline" onclick="navigate('research')">ورود به دفتر پژوهش</button>
+            </div>
+            ${activeRes ? `
+              <div style="font-weight:800;color:var(--navy);font-size:0.95rem;margin-bottom:4px;">${esc(activeRes.title)}</div>
+              <p style="font-size:0.82rem;color:var(--slate);margin-bottom:8px;">${esc(activeRes.mainIssue)}</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="badge badge-navy">${esc(activeRes.domain)}</span>
+                <span class="badge badge-gold">موعد: ${formatPersianDate(activeRes.deadline)}</span>
+                <span class="badge badge-green">${(activeRes.steps||[]).filter(s=>s.done).length} از ${(activeRes.steps||[]).length} مرحله</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- CENTRAL HERO: WHAT SHOULD I DO TODAY? -->
+        <div class="hero-focus ${examOn ? 'exam-hero' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:1.15rem;font-weight:800;color:var(--gold);">🎯 امروز چه باید بکنم؟ (${formatPersianDate(focusDate)})</h3>
+              <p style="font-size:0.82rem;opacity:0.9;">${examOn ? 'حالت ایام امتحانی فعال است — تمرکز روی کارهای امتحانی و جانبی جایگزین' : 'هسته ثابت روزانه + وظایف زمان‌بندی‌شده به ترتیب ساعت'}</p>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <label class="switch-wrap" style="color:var(--white);margin:0;">
+                <input type="checkbox" ${examOn ? 'checked' : ''} onchange="toggleExamMode('${focusDate}', this.checked)" />
+                <span>حالت ایام امتحانی</span>
+              </label>
+              <button class="btn btn-sm btn-gold" onclick="navigate('daily')">باز کردن صفحه کامل روزانه</button>
+            </div>
+          </div>
+
+          ${examOn ? `
+            <div style="background:rgba(255,255,255,0.12);border-radius:12px;padding:12px;">
+              ${dayTasks.length ? dayTasks.map(t => `
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.15);">
+                  <label style="display:flex;align-items:center;gap:8px;color:var(--white);margin:0;cursor:pointer;">
+                    <input type="checkbox" style="width:17px;height:17px;" ${t.done?'checked':''} onchange="toggleExamTask('${t.id}')" />
+                    <span style="${t.done?'text-decoration:line-through;opacity:0.7;':''}">${esc(t.startTime||'')} • ${esc(t.title)} (${t.duration} دقیقه)</span>
+                  </label>
+                  <span class="badge badge-gold">${esc(t.type)}</span>
+                </div>
+              `).join('') : '<p style="font-size:0.84rem;">هنوز کار امتحانی/جانبی برای این روز ثبت نشده است.</p>'}
+            </div>
+          ` : `
+            <div class="grid grid-2">
+              <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:12px;">
+                <div style="font-size:0.82rem;font-weight:700;color:var(--gold);margin-bottom:8px;">۵ برنامه ثابت روزانه</div>
+                ${STATE.fixedHabits.map(h => {
+                  const lg = fLogs[h.id];
+                  return `
+                    <label style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;color:var(--white);margin:0;cursor:pointer;font-weight:400;">
+                      <span style="display:flex;align-items:center;gap:8px;">
+                        <input type="checkbox" style="width:16px;height:16px;" ${lg.done?'checked':''} onchange="toggleFixedHabit('${focusDate}','${h.id}')" />
+                        <span style="${lg.done?'text-decoration:line-through;opacity:0.7;':''}">${esc(h.title)}</span>
+                      </span>
+                      <span style="font-size:0.75rem;opacity:0.85;">${esc(h.target)}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+              <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:12px;">
+                <div style="font-size:0.82rem;font-weight:700;color:var(--gold);margin-bottom:8px;">وظایف متغیر و پژوهشی (${dayTasks.length} مورد)</div>
+                ${dayTasks.length ? dayTasks.map(t => `
+                  <label style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;color:var(--white);margin:0;cursor:pointer;font-weight:400;border-bottom:1px solid rgba(255,255,255,0.1);">
+                    <span style="display:flex;align-items:center;gap:8px;">
+                      <input type="checkbox" style="width:16px;height:16px;" ${t.status==='انجام‌شده'?'checked':''} onchange="toggleTaskDone('${t.id}')" />
+                      <span style="${t.status==='انجام‌شده'?'text-decoration:line-through;opacity:0.7;':''}">${esc(t.startTime)} — ${esc(t.title)}</span>
+                    </span>
+                    <span class="badge badge-gold">${esc(t.priority)}</span>
+                  </label>
+                `).join('') : '<p style="font-size:0.82rem;opacity:0.85;">برای این روز وظیفه متغیری ثبت نشده است.</p>'}
+              </div>
+            </div>
+          `}
+        </div>
+
+        <!-- PROGRESS CHART -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📊 نمودار پیشرفت حوزه‌های علمی و مهارتی (محاسبه واقعی)</h3>
+            <button class="btn btn-sm btn-outline" onclick="navigate('reports')">گزارش کامل</button>
+          </div>
+          ${renderBarChartSVG([
+            { label: 'فقه', value: st.fiqhPct, labelVal: st.fiqhPct + '%', color: '#1b4d3e' },
+            { label: 'علوم اسلامی', value: st.islamicPct, labelVal: st.islamicPct + '%', color: '#0f1e36' },
+            { label: 'علوم اجتماعی', value: st.socialPct, labelVal: st.socialPct + '%', color: '#2b6cb0' },
+            { label: 'روش تحقیق', value: st.theoryPct, labelVal: st.theoryPct + '%', color: '#c8a45d' },
+            { label: 'پژوهش', value: st.researchPct, labelVal: st.researchPct + '%', color: '#7b341e' },
+            { label: 'مهارت‌ها', value: st.skillsPct, labelVal: st.skillsPct + '%', color: '#2f855a' }
+          ])}
+        </div>
+      `;
+    }
+
+    /* --- 2. 7-YEAR ROADMAP --- */
+    function renderRoadmap() {
+      return `
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">۲. نقشه راه علمی هفت‌ساله</h2>
+            <p class="page-sub">ساختار سلسله‌مراتبی: مسیر هفت‌ساله ← برنامه سالانه ← برنامه ماهانه ← برنامه هفتگی ← وظایف روزانه</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn ${UI.roadmapView==='timeline'?'btn-primary':'btn-outline'}" onclick="UI.roadmapView='timeline';renderPage()">نمای تایم‌لاین</button>
+            <button class="btn ${UI.roadmapView==='tree'?'btn-primary':'btn-outline'}" onclick="UI.roadmapView='tree';renderPage()">نمای درختی سلسله‌مراتبی</button>
+          </div>
+        </div>
+
+        ${UI.roadmapView === 'timeline' ? `
+          <div class="grid grid-2">
+            ${STATE.years.map(y => {
+              const done = y.goals.filter(g => g.done).length;
+              const pct = y.goals.length ? Math.round((done / y.goals.length) * 100) : 0;
+              return `
+                <div class="card" style="border-right:4px solid ${y.id===STATE.settings.currentYear?'var(--gold)':'var(--navy)'};">
+                  <div class="card-header">
+                    <h3 class="card-title">${esc(y.title)}</h3>
+                    <span class="badge badge-green">${pct}%</span>
+                  </div>
+                  <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+                  <ul style="padding-right:18px;font-size:0.84rem;margin-bottom:12px;">
+                    ${y.goals.map(g => `<li style="${g.done?'text-decoration:line-through;color:var(--slate);':''}">${esc(g.text)}</li>`).join('')}
+                  </ul>
+                  <div style="display:flex;gap:6px;">
+                    <button class="btn btn-sm btn-primary" onclick="UI.selectedYear=${y.id};navigate('yearly')">ورود به برنامه سال ${y.id}</button>
+                    <button class="btn btn-sm btn-outline" onclick="UI.selectedYear=${y.id};UI.selectedMonth=1;navigate('monthly')">ماه‌های سال ${y.id}</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:12px;">نمودار درختی کل مسیر (برای ورود به هر سطح کلیک کنید)</h3>
+            ${STATE.years.map(y => `
+              <div class="tree-node">
+                <div style="display:flex;justify-content:space-between;align-items:center;background:var(--cream);padding:8px 12px;border-radius:10px;">
+                  <strong style="cursor:pointer;color:var(--navy);" onclick="UI.selectedYear=${y.id};navigate('yearly')">📌 ${esc(y.title)}</strong>
+                  <button class="btn btn-sm btn-outline" onclick="UI.selectedYear=${y.id};navigate('yearly')">جزئیات سال</button>
+                </div>
+                ${y.id === UI.selectedYear ? `
+                  <div class="tree-node" style="margin-right:18px;">
+                    ${[1,2,3].map(m => {
+                      const mGoals = STATE.monthlyGoals.filter(g => g.year === y.id && g.month === m);
+                      return `
+                        <div style="margin:6px 0;padding:8px 10px;border:1px solid var(--border);border-radius:9px;">
+                          <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <strong style="cursor:pointer;" onclick="UI.selectedYear=${y.id};UI.selectedMonth=${m};navigate('monthly')">🗓️ ماه ${m} (${mGoals.length} هدف)</strong>
+                            <button class="btn btn-sm btn-outline" onclick="UI.selectedYear=${y.id};UI.selectedMonth=${m};navigate('monthly')">ورود به ماه</button>
+                          </div>
+                          <div style="font-size:0.8rem;color:var(--slate);margin-top:4px;">
+                            ${mGoals.map(g => `• ${esc(g.title)}`).join('<br>') || 'بدون هدف ثبت‌شده'}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    /* --- 3. YEARLY PLAN --- */
+    function renderYearly() {
+      const y = STATE.years.find(x => x.id === UI.selectedYear) || STATE.years[0];
+      return `
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">۳. برنامه سالانه</h2>
+            <p class="page-sub">${esc(y.title)}</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select style="width:auto;" onchange="UI.selectedYear=Number(this.value);renderPage()">
+              ${STATE.years.map(yr => `<option value="${yr.id}" ${yr.id===y.id?'selected':''}>سال ${yr.id}</option>`).join('')}
+            </select>
+            <button class="btn btn-green" onclick="openAddYearGoalModal(${y.id})">+ افزودن هدف سالانه</button>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:12px;">🎯 اهداف سال ${y.id}</h3>
+            ${y.goals.map(g => `
+              <div class="task-row ${g.done?'done':''}">
+                <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:600;">
+                  <input type="checkbox" style="width:17px;height:17px;" ${g.done?'checked':''} onchange="toggleYearItem(${y.id},'goals','${g.id}')" />
+                  <span class="task-title">${esc(g.text)}</span>
+                </label>
+                <button class="btn btn-sm btn-danger" onclick="deleteYearItem(${y.id},'goals','${g.id}')">حذف</button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">🚀 پروژه‌های سال ${y.id}</h3>
+              <button class="btn btn-sm btn-outline" onclick="openAddYearProjectModal(${y.id})">+ پروژه</button>
+            </div>
+            ${y.projects.map(p => `
+              <div class="task-row ${p.done?'done':''}">
+                <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;font-weight:600;">
+                  <input type="checkbox" style="width:17px;height:17px;" ${p.done?'checked':''} onchange="toggleYearItem(${y.id},'projects','${p.id}')" />
+                  <span class="task-title">${esc(p.text)}</span>
+                </label>
+                <button class="btn btn-sm btn-danger" onclick="deleteYearItem(${y.id},'projects','${p.id}')">حذف</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleYearItem(yId, field, itemId) {
+      const y = STATE.years.find(x => x.id === yId);
+      const it = y[field].find(x => x.id === itemId);
+      if (it) { it.done = !it.done; saveState(); renderPage(); }
+    }
+    function deleteYearItem(yId, field, itemId) {
+      const y = STATE.years.find(x => x.id === yId);
+      y[field] = y[field].filter(x => x.id !== itemId);
+      saveState(); renderPage();
+    }
+    function openAddYearGoalModal(yId) {
+      openModal('افزودن هدف سالانه', `
+        <div class="form-group"><label>عنوان هدف</label><input id="yg_text" type="text" placeholder="مثلاً: اتمام منطق مظفر" /></div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          <button class="btn btn-green" onclick="const v=document.getElementById('yg_text').value.trim();if(!v)return;STATE.years.find(x=>x.id===${yId}).goals.push({id:uid('yg'),text:v,done:false});saveState();closeModal();renderPage();">ذخیره</button>
+        </div>
+      `);
+    }
+    function openAddYearProjectModal(yId) {
+      openModal('افزودن پروژه سالانه', `
+        <div class="form-group"><label>عنوان پروژه</label><input id="yp_text" type="text" /></div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          <button class="btn btn-green" onclick="const v=document.getElementById('yp_text').value.trim();if(!v)return;STATE.years.find(x=>x.id===${yId}).projects.push({id:uid('yp'),text:v,done:false});saveState();closeModal();renderPage();">ذخیره</button>
+        </div>
+      `);
+    }
+
+    /* --- 4. MONTHLY PLAN (WITH CASCADING UPDATE TO DAILY TASKS) --- */
+    function renderMonthly() {
+      const key = `${UI.selectedYear}-${UI.selectedMonth}`;
+      const plan = STATE.monthlyPlans[key] || { books: '', chapters: '', fiqhGoals: '', researchGoals: '', skillGoals: '', endReport: '' };
+      const mGoals = STATE.monthlyGoals.filter(g => g.year === UI.selectedYear && g.month === UI.selectedMonth);
+
+      return `
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">۴. برنامه‌ریزی ماهانه (سال ${UI.selectedYear} — ماه ${UI.selectedMonth})</h2>
+            <p class="page-sub">هر تغییری در اهداف ماهانه به‌صورت خودکار در وظایف روزانه مرتبط نیز به‌روزرسانی می‌شود.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select style="width:auto;" onchange="UI.selectedYear=Number(this.value);renderPage()">
+              ${STATE.years.map(y => `<option value="${y.id}" ${y.id===UI.selectedYear?'selected':''}>سال ${y.id}</option>`).join('')}
+            </select>
+            <select style="width:auto;" onchange="UI.selectedMonth=Number(this.value);renderPage()">
+              ${Array.from({length:12},(_,i)=>i+1).map(m => `<option value="${m}" ${m===UI.selectedMonth?'selected':''}>ماه ${m}</option>`).join('')}
+            </select>
+            <button class="btn btn-gold" onclick="openSplitMonthlyModal()">⚡ تقسیم هدف به وظایف روزانه</button>
+            <button class="btn btn-green" onclick="openMonthlyGoalModal()">+ هدف ماهانه جدید</button>
+          </div>
+        </div>
+
+        <div class="card" style="border-right:4px solid var(--green);">
+          <div class="card-header">
+            <h3 class="card-title">🎯 اهداف ماهانه متصل به وظایف روزانه (${mGoals.length} هدف)</h3>
+            <span class="badge badge-green">همگام‌سازی خودکار فعال</span>
+          </div>
+          ${mGoals.length ? mGoals.map(g => {
+            const linkedCount = STATE.tasks.filter(t => t.linkedMonthlyGoalId === g.id).length;
+            return `
+              <div class="task-row">
+                <div>
+                  <div class="task-title">${esc(g.title)}</div>
+                  <div style="font-size:0.8rem;color:var(--slate);margin-top:3px;">${esc(g.detail)}</div>
+                  <div class="task-meta">
+                    <span class="badge badge-navy">${esc(g.category)}</span>
+                    <span class="badge badge-gold">${linkedCount} وظیفه روزانه متصل</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm btn-outline" onclick="openMonthlyGoalModal('${g.id}')">✏️ ویرایش و همگام‌سازی</button>
+                  <button class="btn btn-sm btn-danger" onclick="deleteMonthlyGoal('${g.id}')">حذف</button>
+                </div>
+              </div>
+            `;
+          }).join('') : '<p style="font-size:0.85rem;color:var(--slate);">برای این ماه هدفی ثبت نشده است. با دکمه «+ هدف ماهانه جدید» اضافه کنید.</p>'}
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📚 جزئیات و منابع ماه ${UI.selectedMonth}</h3>
+            <button class="btn btn-sm btn-primary" onclick="saveMonthlyDetails('${key}')">💾 ذخیره جزئیات ماه</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>کتاب‌ها و منابع ماه</label><textarea id="mp_books">${esc(plan.books)}</textarea></div>
+            <div class="form-group"><label>فصل‌ها و صفحات مورد مطالعه</label><textarea id="mp_chapters">${esc(plan.chapters)}</textarea></div>
+            <div class="form-group"><label>اهداف فقهی ماه</label><textarea id="mp_fiqh">${esc(plan.fiqhGoals)}</textarea></div>
+            <div class="form-group"><label>اهداف پژوهشی ماه</label><textarea id="mp_res">${esc(plan.researchGoals)}</textarea></div>
+            <div class="form-group"><label>اهداف مهارتی ماه</label><textarea id="mp_skill">${esc(plan.skillGoals)}</textarea></div>
+            <div class="form-group"><label>گزارش پایان ماه</label><textarea id="mp_report">${esc(plan.endReport)}</textarea></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveMonthlyDetails(key) {
+      STATE.monthlyPlans[key] = {
+        books: document.getElementById('mp_books').value,
+        chapters: document.getElementById('mp_chapters').value,
+        fiqhGoals: document.getElementById('mp_fiqh').value,
+        researchGoals: document.getElementById('mp_res').value,
+        skillGoals: document.getElementById('mp_skill').value,
+        endReport: document.getElementById('mp_report').value
+      };
+      saveState();
+      showToast('جزئیات برنامه ماهانه ذخیره شد.');
+    }
+
+    function openMonthlyGoalModal(goalId = null) {
+      const g = goalId ? STATE.monthlyGoals.find(x => x.id === goalId) : { id: '', title: '', category: 'علوم اسلامی', detail: '' };
+      openModal(goalId ? 'ویرایش هدف ماهانه (همگام‌سازی با روزانه)' : 'افزودن هدف ماهانه جدید', `
+        <div class="form-grid">
+          <div class="form-group full"><label>عنوان هدف ماهانه</label><input id="mg_title" type="text" value="${esc(g.title)}" /></div>
+          <div class="form-group full"><label>دسته‌بندی</label><select id="mg_cat">${CATEGORIES.map(c => `<option ${c===g.category?'selected':''}>${c}</option>`).join('')}</select></div>
+          <div class="form-group full"><label>توضیحات / جزئیات</label><textarea id="mg_detail">${esc(g.detail)}</textarea></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          <button class="btn btn-green" onclick="saveMonthlyGoal('${goalId || ''}')">ذخیره و همگام‌سازی</button>
+        </div>
+      `);
+    }
+
+    function saveMonthlyGoal(goalId) {
+      const title = document.getElementById('mg_title').value.trim();
+      const category = document.getElementById('mg_cat').value;
+      const detail = document.getElementById('mg_detail').value.trim();
+      if (!title) return;
+
+      if (!goalId) {
+        const newId = uid('mg');
+        STATE.monthlyGoals.push({ id: newId, year: UI.selectedYear, month: UI.selectedMonth, title, category, detail });
+        // Also auto-create a linked daily task on startDate
+        STATE.tasks.push({
+          id: uid('t'), title, date: STATE.settings.startDate, startTime: '11:30', endTime: '12:30',
+          duration: 60, category, priority: 'مهم', status: 'انجام‌نشده', description: detail,
+          goal: title, output: '', linkedYear: UI.selectedYear, linkedMonth: UI.selectedMonth,
+          linkedMonthlyGoalId: newId, sourceLink: '', recurrence: 'هفتگی', reportNote: '', isCustomized: false
+        });
+        saveState(); closeModal(); renderPage();
+        showToast('هدف ماهانه اضافه شد و وظیفه روزانه مرتبط نیز ایجاد گردید.');
+        return;
+      }
+
+      const g = STATE.monthlyGoals.find(x => x.id === goalId);
+      g.title = title; g.category = category; g.detail = detail;
+      const linked = STATE.tasks.filter(t => t.linkedMonthlyGoalId === goalId);
+      const customized = linked.filter(t => t.isCustomized);
+
+      const applyUpdates = (overwriteCustomized) => {
+        linked.forEach(t => {
+          if (t.isCustomized && !overwriteCustomized) return;
+          t.title = title;
+          t.category = category;
+          t.description = detail;
+          t.goal = title;
+        });
+        saveState();
+        renderPage();
+        showToast(`هدف ماهانه و ${linked.length} وظیفه روزانه مرتبط به‌روزرسانی شدند.`);
+      };
+
+      closeModal();
+      if (customized.length > 0) {
+        openConfirmModal(
+          'تأیید بازنویسی وظایف شخصی‌شده',
+          `تعداد <strong>${customized.length} وظیفه روزانه</strong> مرتبط با این هدف قبلاً به‌صورت دستی شخصی‌سازی شده‌اند. آیا مایلید آن‌ها هم با عنوان و جزئیات جدید بازنویسی شوند؟`,
+          () => applyUpdates(true),
+          'بله، همه بازنویسی شوند',
+          'خیر، فقط وظایف غیرشخصی‌شده',
+          () => applyUpdates(false)
+        );
+      } else {
+        applyUpdates(true);
+      }
+    }
+
+    function deleteMonthlyGoal(goalId) {
+      openConfirmModal('حذف هدف ماهانه', 'آیا از حذف این هدف ماهانه مطمئن هستید؟', () => {
+        STATE.monthlyGoals = STATE.monthlyGoals.filter(x => x.id !== goalId);
+        STATE.tasks.forEach(t => { if (t.linkedMonthlyGoalId === goalId) t.linkedMonthlyGoalId = ''; });
+        saveState(); renderPage(); showToast('هدف ماهانه حذف شد.');
+      });
+    }
+
+    function openSplitMonthlyModal() {
+      const isM1 = UI.selectedYear === 1 && UI.selectedMonth === 1;
+      const defTitle = isM1 ? 'مطالعه نیمه دوم کتاب معرفت‌شناسی (مجتبی مصباح)' : (UI.selectedMonth === 2 ? 'مطالعه کتاب مکتب امام راحل و شهید' : 'مطالعه کتاب جامعه و تاریخ شهید مطهری');
+      const defPages = isM1 ? 150 : (UI.selectedMonth === 2 ? 280 : 320);
+      openModal('تقسیم خودکار هدف ماهانه به وظایف روزانه', `
+        <div class="form-grid">
+          <div class="form-group full"><label>عنوان کتاب یا هدف</label><input id="sp_title" type="text" value="${esc(defTitle)}" /></div>
+          <div class="form-group"><label>تعداد کل صفحات باقی‌مانده</label><input id="sp_pages" type="number" value="${defPages}" /></div>
+          <div class="form-group"><label>تعداد روزهای اجرا</label><input id="sp_days" type="number" value="15" min="1" max="30" /></div>
+          <div class="form-group"><label>تاریخ شروع</label><input id="sp_start" type="date" value="${STATE.settings.startDate}" /></div>
+          <div class="form-group"><label>دسته‌بندی</label><select id="sp_cat">${CATEGORIES.map(c => `<option>${c}</option>`).join('')}</select></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          <button class="btn btn-green" onclick="executeSplitMonthly()">ایجاد وظایف روزانه</button>
+        </div>
+      `);
+    }
+
+    function executeSplitMonthly() {
+      const title = document.getElementById('sp_title').value.trim();
+      const pages = Math.max(1, Number(document.getElementById('sp_pages').value || 100));
+      const days = Math.max(1, Math.min(30, Number(document.getElementById('sp_days').value || 10)));
+      const start = document.getElementById('sp_start').value || STATE.settings.startDate;
+      const cat = document.getElementById('sp_cat').value;
+      const perDay = Math.ceil(pages / days);
+      const mgId = uid('mg');
+      STATE.monthlyGoals.push({ id: mgId, year: UI.selectedYear, month: UI.selectedMonth, title, category: cat, detail: `تقسیم ${pages} صفحه در ${days} روز (روزانه ${perDay} صفحه)` });
+
+      for (let i = 0; i < days; i++) {
+        STATE.tasks.push({
+          id: uid('t'), title: `${title} — روز ${i+1} (${perDay} صفحه)`, date: addDays(start, i),
+          startTime: '09:30', endTime: '10:15', duration: 45, category: cat, priority: 'مهم',
+          status: 'انجام‌نشده', description: `بخش ${i+1} از ${days}`, goal: title, output: `${perDay} صفحه`,
+          linkedYear: UI.selectedYear, linkedMonth: UI.selectedMonth, linkedMonthlyGoalId: mgId,
+          sourceLink: '', recurrence: 'بدون تکرار', reportNote: '', isCustomized: false
+        });
+      }
+      saveState(); closeModal(); renderPage();
+      showToast(`${days} وظیفه روزانه (هر روز ${perDay} صفحه) ایجاد شد.`);
+    }
+
+    /* --- 5. WEEKLY PLAN --- */
+    function renderWeekly() {
+      const base = STATE.settings.startDate;
+      const days = Array.from({length: 7}, (_, i) => addDays(base, i));
+      let doneCnt = 0, totalCnt = 0, mins = 0;
+
+      const colsHtml = days.map(d => {
+        const examOn = !!STATE.examDays[d];
+        const fl = ensureFixedLogForDate(d);
+        const vt = STATE.tasks.filter(t => t.date === d);
+        if (!examOn) {
+          totalCnt += STATE.fixedHabits.length + vt.length;
+          STATE.fixedHabits.forEach(h => { if (fl[h.id]?.done) { doneCnt++; mins += Number(fl[h.id].actualMinutes || h.minutes); } });
+          vt.forEach(t => { if (t.status === 'انجام‌شده') { doneCnt++; mins += Number(t.duration || 0); } });
+        }
+        return `
+          <div class="day-col ${d===UI.selectedDate?'today-col':''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong style="font-size:0.8rem;cursor:pointer;color:var(--navy);" onclick="UI.selectedDate='${d}';navigate('daily')">${formatPersianDate(d)}</strong>
+              ${examOn ? '<span class="badge badge-warning">امتحانی</span>' : ''}
+            </div>
+            <div style="font-size:0.74rem;color:var(--green);margin-bottom:6px;">ثابت: ${STATE.fixedHabits.filter(h=>fl[h.id]?.done).length}/${STATE.fixedHabits.length}</div>
+            ${vt.map(t => `
+              <div style="background:var(--white);border:1px solid var(--border);border-radius:8px;padding:6px;margin-bottom:5px;font-size:0.75rem;">
+                <div style="font-weight:700;${t.status==='انجام‌شده'?'text-decoration:line-through;color:var(--slate);':''}">${esc(t.title)}</div>
+                <div style="color:var(--slate);">${esc(t.startTime)} • ${t.duration}د</div>
+              </div>
+            `).join('') || '<div style="font-size:0.74rem;color:var(--slate);">بدون وظیفه متغیر</div>'}
+          </div>
+        `;
+      }).join('');
+
+      const weekPct = totalCnt ? Math.round((doneCnt / totalCnt) * 100) : 0;
+
+      return `
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">۵. برنامه‌ریزی هفتگی</h2>
+            <p class="page-sub">نمای ۷ روز از تاریخ شروع (${formatPersianDate(base)}) همراه با گزارش خودکار پایان هفته</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="moveUnfinishedToNextWeek()">↪️ انتقال ناتمام‌ها به هفته بعد</button>
+            <button class="btn btn-outline" onclick="copyWeekProgram()">📋 کپی برنامه به هفته بعد</button>
+          </div>
+        </div>
+
+        <div class="week-grid" style="margin-bottom:18px;">${colsHtml}</div>
+
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom:10px;">📊 گزارش خودکار پایان هفته</h3>
+          <div class="grid grid-3">
+            <div>درصد انجام برنامه هفته: <strong>${weekPct}%</strong></div>
+            <div>مجموع ساعات مطالعه ثبت‌شده: <strong>${(mins/60).toFixed(1)} ساعت</strong></div>
+            <div>وظایف ناتمام قابل انتقال: <strong>${totalCnt - doneCnt} مورد</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function moveUnfinishedToNextWeek() {
+      const base = STATE.settings.startDate;
+      const end = addDays(base, 6);
+      let moved = 0;
+      STATE.tasks.forEach(t => {
+        if (t.date >= base && t.date <= end && t.status !== 'انجام‌شده') {
+          t.date = addDays(t.date, 7);
+          moved++;
+        }
+      });
+      saveState(); renderPage();
+      showToast(`${moved} وظیفه ناتمام به هفته بعد منتقل شد.`);
+    }
+
+    function copyWeekProgram() {
+      const base = STATE.settings.startDate;
+      const end = addDays(base, 6);
+      const toCopy = STATE.tasks.filter(t => t.date >= base && t.date <= end);
+      toCopy.forEach(t => {
+        STATE.tasks.push({ ...t, id: uid('t'), date: addDays(t.date, 7), status: 'انجام‌نشده' });
+      });
+      saveState(); renderPage();
+      showToast(`${toCopy.length} وظیفه به هفته بعد کپی شد.`);
+    }
+
+    /* --- 6. DAILY PLAN (MOST IMPORTANT PAGE) --- */
+    function renderDaily() {
+      const d = UI.selectedDate;
+      const examOn = !!STATE.examDays[d];
+      const fLogs = ensureFixedLogForDate(d);
+      const dayTasks = STATE.tasks.filter(t => t.date === d).sort((a,b) => (a.startTime||'').localeCompare(b.startTime||''));
+      const exTasks = STATE.examTasks.filter(t => t.date === d).sort((a,b) => (a.startTime||'').localeCompare(b.startTime||''));
+      const ev = STATE.dailyEvaluations[d] || { doneText: '', learned: '', issue: '', compensate: '', achievement: '', score: 8 };
+
+      const totalPlannedMin = STATE.fixedHabits.reduce((s, h) => s + Number(h.minutes || 0), 0) + dayTasks.reduce((s, t) => s + Number(t.duration || 0), 0);
+      const overloaded = !examOn && totalPlannedMin > STATE.settings.dailyFreeMinutes;
+
+      return `
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">۶. برنامه روزانه — ${formatPersianDate(d)}</h2>
+            <p class="page-sub">مهم‌ترین صفحه روزانه: تیک‌زنی، ثبت زمان واقعی، حالت ایام امتحانی و ارزیابی پایان روز</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="date" style="width:auto;" value="${d}" onchange="UI.selectedDate=this.value;renderPage()" />
+            <button class="btn btn-sm btn-outline" onclick="UI.selectedDate=addDays(UI.selectedDate,-1);renderPage()">روز قبل</button>
+            <button class="btn btn-sm btn-outline" onclick="UI.selectedDate=addDays(UI.selectedDate,1);renderPage()">روز بعد</button>
+            <button class="btn btn-primary" onclick="openTaskModal()">+ افزودن وظیفه</button>
+          </div>
+        </div>
+
+        <!-- EXAM MODE BANNER -->
+        <div class="exam-banner">
+          <div>
+            <label class="switch-wrap" style="margin:0;color:#7a4f0a;">
+              <input type="checkbox" ${examOn ? 'checked' : ''} onchange="toggleExamMode('${d}', this.checked)" />
+              <span>🎓 فعال‌سازی «حالت ایام امتحانی» برای این روز</span>
+            </label>
+            <div style="font-size:0.78rem;color:#7a4f0a;margin-top:3px;">در این حالت برنامه‌های عادی متوقف می‌شوند (بدون افت درصد پایبندی) و می‌توانید کارهای امتحانی و جانبی جایگزین ثبت کنید.</div>
+          </div>
+          ${examOn ? `<button class="btn btn-gold" onclick="openExamTaskModal('${d}')">+ افزودن کار امتحانی / جانبی</button>` : ''}
+        </div>
+
+        ${overloaded ? `
+          <div class="alert-box alert-warning">
+            ⚠️ <strong>هشدار حجم برنامه:</strong> مجموع زمان فعالیت‌های این روز (${totalPlannedMin} دقیقه) از سقف زمان آزاد روزانه شما (${STATE.settings.dailyFreeMinutes} دقیقه) بیشتر شده است. برخی وظایف را به روز بعد منتقل کنید.
+          </div>
+        ` : ''}
+
+        ${examOn ? `
+          <div class="card" style="border-right:4px solid var(--warning);">
+            <div class="card-header">
+              <h3 class="card-title">🎓 کارهای امتحانی و کارهای جانبی جایگزین</h3>
+              <button class="btn btn-sm btn-gold" onclick="openExamTaskModal('${d}')">+ کار جایگزین جدید</button>
+            </div>
+            ${exTasks.length ? exTasks.map(t => `
+              <div class="task-row ${t.done?'done':''}">
+                <div>
+                  <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
+                    <input type="checkbox" style="width:17px;height:17px;" ${t.done?'checked':''} onchange="toggleExamTask('${t.id}')" />
+                    <span class="task-title">${esc(t.startTime)} — ${esc(t.title)}</span>
+                  </label>
+                  <div class="task-meta">
+                    <span class="badge badge-warning">${esc(t.type)}</span>
+                    <span>مدت: ${t.duration} دقیقه</span>
+                    ${t.note ? `<span>یادداشت: ${esc(t.note)}</span>` : ''}
+                  </div>
+                </div>
+                <button class="btn btn-sm btn-danger" onclick="deleteExamTask('${t.id}')">حذف</button>
+              </div>
+            `).join('') : '<p style="font-size:0.85rem;color:var(--slate);">هنوز کار امتحانی یا جانبی برای این روز ثبت نکرده‌اید.</p>'}
+          </div>
+        ` : `
+          <!-- 5 FIXED DAILY HABITS -->
+          <div class="card" style="border-right:4px solid var(--green);">
+            <div class="card-header">
+              <h3 class="card-title">🌿 هسته ثابت روزانه (۵ برنامه اولویت‌دار)</h3>
+              <span class="badge badge-green">${STATE.fixedHabits.filter(h=>fLogs[h.id]?.done).length} از ${STATE.fixedHabits.length} انجام‌شده</span>
+            </div>
+            ${STATE.fixedHabits.map(h => {
+              const lg = fLogs[h.id];
+              return `
+                <div class="task-row ${lg.done?'done':''}">
+                  <div style="flex:1;">
+                    <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
+                      <input type="checkbox" style="width:18px;height:18px;" ${lg.done?'checked':''} onchange="toggleFixedHabit('${d}','${h.id}')" />
+                      <span class="task-title">${esc(h.title)}</span>
+                      <span class="badge badge-gold">${esc(h.target)}</span>
+                    </label>
+                    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center;">
+                      <input type="number" style="width:110px;padding:4px 8px;" value="${lg.actualMinutes}" onchange="updateFixedLog('${d}','${h.id}','actualMinutes',this.value)" title="زمان واقعی (دقیقه)" />
+                      <input type="text" style="flex:1;min-width:180px;padding:4px 8px;" value="${esc(lg.note)}" placeholder="یادداشت کوتاه درباره مطالعه امروز..." onchange="updateFixedLog('${d}','${h.id}','note',this.value)" />
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- VARIABLE TIMELINE TASKS -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">⏳ تایم‌لاین وظایف متغیر، مطالعاتی و پژوهشی</h3>
+              <button class="btn btn-sm btn-primary" onclick="openTaskModal()">+ وظیفه جدید</button>
+            </div>
+            ${dayTasks.length ? dayTasks.map(t => {
+              const mg = STATE.monthlyGoals.find(x => x.id === t.linkedMonthlyGoalId);
+              return `
+                <div class="task-row ${t.status==='انجام‌شده'?'done':''}">
+                  <div style="flex:1;">
+                    <label style="display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;">
+                      <input type="checkbox" style="width:18px;height:18px;" ${t.status==='انجام‌شده'?'checked':''} onchange="toggleTaskDone('${t.id}')" />
+                      <span class="task-title">${esc(t.startTime)} تا ${esc(t.endTime||'--')} — ${esc(t.title)}</span>
+                    </label>
+                    ${t.description ? `<div style="font-size:0.8rem;color:var(--slate);margin-top:4px;">${esc(t.description)}</div>` : ''}
+                    <div class="task-meta">
+                      <span class="badge badge-navy">${esc(t.category)}</span>
+                      <span class="badge ${t.priority==='ضروری'?'badge-danger':'badge-gold'}">${esc(t.priority)}</span>
+                      <span>${t.duration} دقیقه</span>
+                      ${mg ? `<span class="badge badge-green">🎯 متصل به هدف ماه ${mg.month} (سال ${mg.year})</span>` : `<span class="badge badge-navy">سال ${t.linkedYear||1} • ماه ${t.linkedMonth||1}</span>`}
+                      ${t.isCustomized ? '<span class="badge badge-warning">شخصی‌سازی‌شده</span>' : ''}
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <button class="btn btn-sm btn-outline" onclick="moveTaskTomorrow('${t.id}')" title="انتقال به فردا">↪️</button>
+                    <button class="btn btn-sm btn-outline" onclick="openTaskModal('${t.id}')">✏️</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">حذف</button>
+                  </div>
+                </div>
+              `;
+            }).join('') : '<p style="font-size:0.85rem;color:var(--slate);">برای این روز وظیفه متغیری ثبت نشده است.</p>'}
+          </div>
+        `}
+
+        <!-- DAILY EVALUATION FORM -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🌙 فرم ارزیابی پایان روز</h3>
+            <button class="btn btn-sm btn-green" onclick="saveDailyEvaluation('${d}')">💾 ذخیره ارزیابی روز</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>۱. امروز چه کارهایی انجام دادم؟</label><textarea id="ev_done">${esc(ev.doneText)}</textarea></div>
+            <div class="form-group"><label>۲. چه چیزی یاد گرفتم؟</label><textarea id="ev_learned">${esc(ev.learned)}</textarea></div>
+            <div class="form-group"><label>۳. چه مسئله‌ای برایم ایجاد شد؟</label><textarea id="ev_issue">${esc(ev.issue)}</textarea></div>
+            <div class="form-group"><label>۴. چه چیزی را باید جبران کنم؟</label><textarea id="ev_comp">${esc(ev.compensate)}</textarea></div>
+            <div class="form-group"><label>۵. مهم‌ترین دستاورد امروز چه بود؟</label><input id="ev_ach" type="text" value="${esc(ev.achievement)}" /></div>
+            <div class="form-group"><label>۶. ارزیابی کلی روز (از ۱ تا ۱۰)</label><input id="ev_score" type="number" min="1" max="10" value="${ev.score}" /></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleExamMode(date, active) {
+      STATE.examDays[date] = active;
+      saveState(); renderPage();
+      showToast(active ? 'حالت ایام امتحانی برای این روز فعال شد.' : 'حالت عادی برنامه بازگردانی شد.');
+    }
+    function openExamTaskModal(date) {
+      openModal('افزودن کار امتحانی یا جانبی جایگزین', `
+        <div class="form-grid">
+          <div class="form-group full"><label>عنوان فعالیت</label><input id="et_title" type="text" placeholder="مثلاً: مرور امتحان اصول فقه" /></div>
+          <div class="form-group"><label>ساعت</label><input id="et_time" type="time" value="09:00" /></div>
+          <div class="form-group"><label>مدت (دقیقه)</label><input id="et_dur" type="number" value="60" /></div>
+          <div class="form-group"><label>نوع</label><select id="et_type"><option>امتحانی</option><option>کار جانبی جایگزین</option><option>استراحت و مرور</option></select></div>
+          <div class="form-group"><label>یادداشت</label><input id="et_note" type="text" /></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          <button class="btn btn-gold" onclick="saveExamTask('${date}')">ثبت</button>
+        </div>
+      `);
+    }
+    function saveExamTask(date) {
+      const title = document.getElementById('et_title').value.trim();
+      if (!title) return;
+      STATE.examTasks.push({
+        id: uid('et'), date, title,
+        startTime: document.getElementById('et_time').value,
+        duration: Number(document.getElementById('et_dur').value || 60),
+        type: document.getElementById('et_type').value,
+        note: document.getElementById('et_note').value.trim(),
+        done: false
+      });
+      saveState(); closeModal(); renderPage();
+    }
+    function toggleExamTask(id) {
+      const t = STATE.examTasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveState(); renderPage(); }
+    }
+    function deleteExamTask(id) {
+      STATE.examTasks = STATE.examTasks.filter(x => x.id !== id);
+      saveState(); renderPage();
+    }
+
+    function toggleFixedHabit(date, hid) {
+      const lg = ensureFixedLogForDate(date)[hid];
+      lg.done = !lg.done;
+      saveState(); renderPage();
+    }
+    function updateFixedLog(date, hid, field, val) {
+      const lg = ensureFixedLogForDate(date)[hid];
+      lg[field] = field === 'actualMinutes' ? Number(val || 0) : val;
+      saveState();
+    }
+    function toggleTaskDone(id) {
+      const t = STATE.tasks.find(x => x.id === id);
+      if (t) { t.status = t.status === 'انجام‌شده' ? 'انجام‌نشده' : 'انجام‌شده'; saveState(); renderPage(); }
+    }
+    function moveTaskTomorrow(id) {
+      const t = STATE.tasks.find(x => x.id === id);
+      if (t) { t.date = addDays(t.date, 1); saveState(); renderPage(); showToast('وظیفه به روز بعد منتقل شد.'); }
+    }
+    function deleteTask(id) {
+      STATE.tasks = STATE.tasks.filter(x => x.id !== id);
+      saveState(); renderPage(); showToast('وظیفه حذف شد.');
+    }
+    function saveDailyEvaluation(date) {
+      STATE.dailyEvaluations[date] = {
+        doneText: document.getElementById('ev_done').value,
+        learned: document.getElementById('ev_learned').value,
+        issue: document.getElementById('ev_issue').value,
+        compensate: document.getElementById('ev_comp').value,
+        achievement: document.getElementById('ev_ach').value,
+        score: Number(document.getElementById('ev_score').value || 8)
+      };
+      saveState(); showToast('ارزیابی پایان روز ذخیره شد.');
+    }
+
+    function openTaskModal(taskId = null) {
+      const t = taskId ? STATE.tasks.find(x => x.id === taskId) : {
+        id: '', title: '', date: UI.selectedDate, startTime: '10:00', endTime: '11:00', duration: 60,
+        category: 'علوم اسلامی', priority: 'مهم', status: 'انجام‌نشده', description: '', goal: '', output: '',
+        linkedYear: UI.selectedYear, linkedMonth: UI.selectedMonth, linkedMonthlyGoalId: '', recurrence: 'بدون تکرار'
+      };
+      openModal(taskId ? 'ویرایش وظیفه' : 'افزودن وظیفه جدید', `
+        <div class="form-grid">
+          <div class="form-group full"><label>عنوان وظیفه</label><input id="tk_title" type="text" value="${esc(t.title)}" /></div>
+          <div class="form-group"><label>تاریخ اجرا</label><input id="tk_date" type="date" value="${t.date}" /></div>
+          <div class="form-group"><label>دسته‌بندی</label><select id="tk_cat">${CATEGORIES.map(c => `<option ${c===t.category?'selected':''}>${c}</option>`).join('')}</select></div>
+          <div class="form-group"><label>ساعت شروع</label><input id="tk_st" type="time" value="${t.startTime}" /></div>
+          <div class="form-group"><label>مدت (دقیقه)</label><input id="tk_dur" type="number" value="${t.duration}" /></div>
+          <div class="form-group"><label>اولویت</label><select id="tk_pri">${PRIORITIES.map(p => `<option ${p===t.priority?'selected':''}>${p}</option>`).join('')}</select></div>
+          <div class="form-group"><label>اتصال به هدف ماهانه</label>
+            <select id="tk_mg">
+              <option value="">بدون اتصال مستقیم</option>
+              ${STATE.monthlyGoals.map(mg => `<option value="${mg.id}" ${mg.id===t.linkedMonthlyGoalId?'selected':''}>سال ${mg.year} ماه ${mg.month}: ${esc(mg.title)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group full"><label>توضیحات و خروجی قابل سنجش</label><textarea id="tk_desc">${esc(t.description)}</textarea></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          <button class="btn btn-green" onclick="saveTask('${taskId || ''}')">ذخیره وظیفه</button>
+        </div>
+      `);
+    }
+
+    function saveTask(taskId) {
+      const title = document.getElementById('tk_title').value.trim();
+      if (!title) return;
+      const obj = {
+        id: taskId || uid('t'),
+        title,
+        date: document.getElementById('tk_date').value || UI.selectedDate,
+        startTime: document.getElementById('tk_st').value || '10:00',
+        endTime: '',
+        duration: Number(document.getElementById('tk_dur').value || 60),
+        category: document.getElementById('tk_cat').value,
+        priority: document.getElementById('tk_pri').value,
+        status: taskId ? STATE.tasks.find(x => x.id === taskId).status : 'انجام‌نشده',
+        description: document.getElementById('tk_desc').value.trim(),
+        linkedYear: UI.selectedYear,
+        linkedMonth: UI.selectedMonth,
+        linkedMonthlyGoalId: document.getElementById('tk_mg').value,
+        isCustomized: !!taskId
+      };
+      if (taskId) {
+        const idx = STATE.tasks.findIndex(x => x.id === taskId);
+        STATE.tasks[idx] = { ...STATE.tasks[idx], ...obj };
+      } else {
+        STATE.tasks.push(obj);
+      }
+      saveState(); closeModal(); renderPage();
+      showToast('وظیفه با موفقیت ذخیره شد.');
+    }
+
+    /* --- 7. FIQH TRACKS & ISSUES NOTEBOOK --- */
+    function renderFiqh() {
+      const tabs = [
+        { id: 'edu', label: '۱. فقه آموزشی' },
+        { id: 'istidlali', label: '۲. فقه استدلالی' },
+        { id: 'social', label: '۳. فقه اجتماعی' },
+        { id: 'modern', label: '۴. فقه و مسائل روز' },
+        { id: 'notebook', label: '۵. دفتر مسائل فقهی' }
+      ];
+      return `
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">۷. مسیر فقه (ستون مستقل و محوری برنامه)</h2>
+            <p class="page-sub">فقه سنتی، فقه استدلالی و ظرفیت‌های آن در پاسخ‌گویی به مسائل فردی، اجتماعی و حکومتی</p>
+          </div>
+          ${UI.fiqhTab === 'notebook' ? `<button class="btn btn-green" onclick="openFiqhIssueModal()">+ ثبت مسئله فقهی جدید</button>` : ''}
+        </div>
+
+        <div class="tabs">
+          ${tabs.map(t => `<button class="tab-btn ${UI.fiqhTab===t.id?'active':''}" onclick="UI.fiqhTab='${t.id}';renderPage()">${t.label}</button>`).join('')}
+        </div>
+
+        ${UI.fiqhTab === 'notebook' ? `
+          <div class="alert-box alert-info">
+            ⚖️ <strong>تذکر علمی:</strong> این سیستم پاسخ تولیدشده توسط هوش مصنوعی را به‌عنوان فتوا یا نظر معتبر فقهی ثبت نمی‌کند. در هر پرونده، فیلد اختصاصی برای ثبت <strong>نظر استاد یا مرجع مستند به منبع</strong> پیش‌بینی شده است.
+          </div>
+          ${STATE.fiqhIssues.map(fi => `
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">${esc(fi.title)}</h3>
+                <div style="display:flex;gap:6px;">
+                  <span class="badge badge-navy">${esc(fi.topic)}</span>
+                  <button class="btn btn-sm btn-outline" onclick="openFiqhIssueModal('${fi.id}')">✏️ ویرایش</button>
+                  <button class="btn btn-sm btn-danger" onclick="STATE.fiqhIssues=STATE.fiqhIssues.filter(x=>x.id!=='${fi.id}');saveState();renderPage();">حذف</button>
+                </div>
+              </div>
+              <div class="grid grid-2" style="font-size:0.83rem;">
+                <div><strong>صورت مسئله:</strong> ${esc(fi.statement)}</div>
+                <div><strong>موضوع‌شناسی:</strong> ${esc(fi.subjectology)}</div>
+                <div><strong>منابع و مستندات:</strong> ${esc(fi.sources)}</div>
+                <div><strong>اقوال فقها:</strong> ${esc(fi.opinions)}</div>
+                <div><strong>قواعد فقهی مرتبط:</strong> ${esc(fi.rules)}</div>
+                <div><strong>تحلیل اولیه:</strong> ${esc(fi.initialAnalysis)}</div>
+                <div><strong>پرسش‌های باقی‌مانده:</strong> ${esc(fi.questions)}</div>
+                <div><strong>نتیجه پژوهش:</strong> ${esc(fi.conclusion)}</div>
+                <div style="grid-column:1/-1;background:var(--cream);padding:8px 10px;border-radius:8px;"><strong>نظر استاد / مرجع (مستند به منبع):</strong> ${esc(fi.ustadOpinion)}</div>
+              </div>
+            </div>
+          `).join('')}
+        ` : `
+          <div class="card">
+            ${(STATE.fiqhTracks[UI.fiqhTab] || []).map(item => `
+              <div class="task-row">
+                <div style="flex:1;">
+                  <div class="task-title">${esc(item.title)}</div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+                    <input type="range" min="0" max="100" value="${item.progress}" style="max-width:220px;" oninput="updateFiqhTrack('${UI.fiqhTab}','${item.id}',this.value)" />
+                    <span class="badge badge-green">${item.progress}%</span>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      `;
+    }
+
+    function updateFiqhTrack(tab, id, val) {
+      const it = STATE.fiqhTracks[tab].find(x => x.id === id);
+      if (it) { it.progress = Number(val); saveState(); renderPage(); }
+    }
+    function openFiqhIssueModal(id = null) {
+      const f = id ? STATE.fiqhIssues.find(x => x.id === id) : {
+        title: '', topic: '', statement: '', subjectology: '', sources: '', opinions: '', rules: '', initialAnalysis: '', questions: '', conclusion: '', references: '', ustadOpinion: ''
+      };
+      openModal(id ? 'ویرایش پرونده فقهی' : 'ثبت مسئله فقهی جدید', `
+        <div class="form-grid">
+          <div class="form-group"><label>عنوان مسئله</label><input id="fq_t" value="${esc(f.title)}" /></div>
+          <div class="form-group"><label>موضوع فقهی</label><input id="fq_tp" value="${esc(f.topic)}" /></div>
+          <div class="form-group full"><label>صورت مسئله</label><textarea id="fq_st">${esc(f.statement)}</textarea></div>
+          <div class="form-group"><label>موضوع‌شناسی</label><textarea id="fq_sb">${esc(f.subjectology)}</textarea></div>
+          <div class="form-group"><label>منابع و مستندات</label><textarea id="fq_sr">${esc(f.sources)}</textarea></div>
+          <div class="form-group"><label>اقوال فقها</label><textarea id="fq_op">${esc(f.opinions)}</textarea></div>
+          <div class="form-group"><label>قواعد فقهی مرتبط</label><textarea id="fq_rl">${esc(f.rules)}</textarea></div>
+          <div class="form-group"><label>تحلیل اولیه</label><textarea id="fq_an">${esc(f.initialAnalysis)}</textarea></div>
+          <div class="form-group"><label>پرسش‌های باقی‌مانده</label><textarea id="fq_qs">${esc(f.questions)}</textarea></div>
+          <div class="form-group"><label>نتیجه پژوهش</label><textarea id="fq_cn">${esc(f.conclusion)}</textarea></div>
+          <div class="form-group"><label>نظر استاد / مرجع (مستند)</label><textarea id="fq_us">${esc(f.ustadOpinion)}</textarea></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          <button class="btn btn-green" onclick="saveFiqhIssue('${id||''}')">ذخیره پرونده</button>
+        </div>
+      `);
+    }
+    function saveFiqhIssue(id) {
+      const obj = {
+        id: id || uid('fq'),
+        title: document.getElementById('fq_t').value.trim(),
+        topic: document.getElementById('fq_tp').value.trim(),
+        statement: document.getElementById('fq_st').value.trim(),
+        subjectology: document.getElementById('fq_sb').value.trim(),
+        sources: document.getElementById('fq_sr').value.trim(),
+        opinions: document.getElementById('fq_op').value.trim(),
+        rules: document.getElementById('fq_rl').value.trim(),
+        initialAnalysis: document.getElementById('fq_an').value.trim(),
+        questions: document.getElementById('fq_qs').value.trim(),
+        conclusion: document.getElementById('fq_cn').value.trim(),
+        ustadOpinion: document.getElementById('fq_us').value.trim()
+      };
+      if (!obj.title) return;
+      if (id) {
+        const i = STATE.fiqhIssues.findIndex(x => x.id === id);
+        STATE.fiqhIssues[i] = obj;
+      } else STATE.fiqhIssues.push(obj);
+      saveState(); closeModal(); renderPage();
+    }
+
+    /* --- 8, 9, 10. PILLAR PAGES --- */
+    function renderPillarPage(key, title, sub) {
+      const list = STATE.pillars[key] || [];
+      return `
+        <div class="page-header">
+          <div><h2 class="page-title">${title}</h2><p class="page-sub">${sub}</p></div>
+        </div>
+        <div class="grid grid-2">
+          ${list.map(item => `
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <h3 class="card-title">${esc(item.title)}</h3>
+                <span class="badge badge-green">${item.progress}%</span>
+              </div>
+              <input type="range" min="0" max="100" value="${item.progress}" oninput="updatePillar('${key}','${item.id}','progress',this.value)" />
+              <input type="text" style="margin-top:8px;" value="${esc(item.note)}" placeholder="یادداشت یا منبع اصلی..." onchange="updatePillar('${key}','${item.id}','note',this.value)" />
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function updatePillar(key, id, field, val) {
+      const it = STATE.pillars[key].find(x => x.id === id);
+      if (it) { it[field] = field === 'progress' ? Number(val) : val; saveState(); if (field === 'progress') renderPage(); }
+    }
+
+    /* --- 11. SKILLS --- */
+    function renderSkills() {
+      return `
+        <div class="page-header">
+          <div><h2 class="page-title">۱۱. مدیریت مهارت‌های ضروری (۱۳ مهارت)</h2><p class="page-sub">تعیین سطح فعلی، سطح هدف، برنامه تمرین و ثبت تمرین‌های روزانه</p></div>
+        </div>
+        <div class="grid grid-2">
+          ${STATE.skills.map(sk => {
+            const pct = Math.min(100, Math.round((sk.current / Math.max(1, sk.target)) * 100));
+            return `
+              <div class="card" style="margin-bottom:0;">
+                <div class="card-header">
+                  <h3 class="card-title">${esc(sk.title)}</h3>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <span class="badge badge-navy">سطح ${sk.current} از ${sk.target}</span>
+                    <button class="btn btn-sm btn-green" onclick="logSkillPractice('${sk.id}')">+ ثبت تمرین (${sk.logs})</button>
+                  </div>
+                </div>
+                <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <div class="form-grid">
+                  <div><label>سطح فعلی (۱ تا ۱۰)</label><input type="number" min="0" max="10" value="${sk.current}" onchange="updateSkill('${sk.id}','current',this.value)" /></div>
+                  <div><label>سطح هدف (۱ تا ۱۰)</label><input type="number" min="1" max="10" value="${sk.target}" onchange="updateSkill('${sk.id}','target',this.value)" /></div>
+                  <div class="full"><label>برنامه تمرین / پروژه عملی</label><input type="text" value="${esc(sk.plan)}" onchange="updateSkill('${sk.id}','plan',this.value)" /></div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+    function logSkillPractice(id) {
+      const sk = STATE.skills.find(x => x.id === id);
+      if (sk) { sk.logs = (sk.logs || 0) + 1; saveState(); renderPage(); showToast(`تمرین مهارت «${sk.title}» ثبت شد.`); }
+    }
+    function updateSkill(id, field, val) {
+      const sk = STATE.skills.find(x => x.id === id);
+      if (sk) { sk[field] = (field === 'current' || field === 'target') ? Number(val) : val; saveState(); renderPage(); }
+    }
+
+    /* --- 12. RESEARCH NOTEBOOK --- */
+    function renderResearch() {
+      return `
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">۱۲. دفتر پژوهش و نظریه‌پردازی</h2>
+            <p class="page-sub">پژوهش فعال اصولی: «حقیقت حکم شرعی و رابطه آن با عالم تکوین» (باب ملاکات؛ با نمونه نماز و روزه)</p>
+          </div>
+          <button class="btn btn-green" onclick="openResearchModal()">+ پروژه پژوهشی جدید</button>
+        </div>
+
+        ${STATE.researches.map(r => {
+          const doneSteps = (r.steps || []).filter(s => s.done).length;
+          const pct = (r.steps || []).length ? Math.round((doneSteps / r.steps.length) * 100) : 0;
+          return `
+            <div class="card" style="border-right:4px solid var(--green);">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">${esc(r.title)}</h3>
+                  <div class="task-meta">
+                    <span class="badge badge-navy">${esc(r.domain)}</span>
+                    <span class="badge badge-green">${esc(r.status)}</span>
+                    <span class="badge badge-gold">موعد: ${formatPersianDate(r.deadline)}</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm btn-outline" onclick="openResearchModal('${r.id}')">✏️ ویرایش کامل</button>
+                  <button class="btn btn-sm btn-danger" onclick="STATE.researches=STATE.researches.filter(x=>x.id!=='${r.id}');saveState();renderPage();">حذف</button>
+                </div>
+              </div>
+              <div class="progress-track" style="margin-bottom:12px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div class="grid grid-2" style="font-size:0.84rem;margin-bottom:12px;">
+                <div><strong>مسئله اصلی:</strong> ${esc(r.mainIssue)}</div>
+                <div><strong>سؤال اصلی:</strong> ${esc(r.mainQuestion)}</div>
+                <div><strong>فرضیه‌ها:</strong> ${esc(r.hypotheses)}</div>
+                <div><strong>منابع:</strong> ${esc(r.sources)}</div>
+                <div><strong>روش تحقیق:</strong> ${esc(r.method)}</div>
+                <div><strong>یادداشت‌ها:</strong> ${esc(r.notes)}</div>
+              </div>
+              <div style="background:var(--cream);padding:12px;border-radius:10px;">
+                <strong style="font-size:0.84rem;display:block;margin-bottom:6px;">چک‌لیست مراحل پژوهش (${doneSteps}/${(r.steps||[]).length}):</strong>
+                ${(r.steps || []).map(s => `
+                  <label style="display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer;font-weight:500;">
+                    <input type="checkbox" style="width:16px;height:16px;" ${s.done?'checked':''} onchange="toggleResearchStep('${r.id}','${s.id}')" />
+                    <span style="${s.done?'text-decoration:line-through;color:var(--slate);':''}">${esc(s.text)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function toggleResearchStep(rid, sid) {
+      const r = STATE.researches.find(x => x.id === rid);
+      const s = r?.steps.find(x => x.id === sid);
+      if (s) { s.done = !s.done; saveState(); renderPage(); }
+    }
+    function openResearchModal(id = null) {
+      const r = id ? STATE.researches.find(x => x.id === id) : {
+        title: '', domain: 'اصول فقه / علوم اسلامی', status: 'فعال', deadline: addDays(todayISO(), 30),
+        mainIssue: '', mainQuestion: '', hypotheses: '', sources: '', method: '', notes: ''
+      };
+      openModal(id ? 'ویرایش پژوهش' : 'ایجاد پروژه پژوهشی جدید', `
+        <div class="form-grid">
+          <div class="form-group full"><label>عنوان پژوهش</label><input id="rs_t" value="${esc(r.title)}" /></div>
+          <div class="form-group"><label>حوزه</label><input id="rs_d" value="${esc(r.domain)}" /></div>
+          <div class="form-group"><label>موعد تحویل</label><input id="rs_dl" type="date" value="${r.deadline}" /></div>
+          <div class="form-group full"><label>مسئله اصلی</label><textarea id="rs_mi">${esc(r.mainIssue)}</textarea></div>
+          <div class="form-group full"><label>سؤال اصلی</label><textarea id="rs_mq">${esc(r.mainQuestion)}</textarea></div>
+          <div class="form-group full"><label>فرضیه‌ها</label><textarea id="rs_hy">${esc(r.hypotheses)}</textarea></div>
+          <div class="form-group"><label>منابع</label><textarea id="rs_sr">${esc(r.sources)}</textarea></div>
+          <div class="form-group"><label>روش تحقیق</label><textarea id="rs_mt">${esc(r.method)}</textarea></div>
+          <div class="form-group full"><label>یادداشت‌ها</label><textarea id="rs_nt">${esc(r.notes)}</textarea></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          <button class="btn btn-green" onclick="saveResearch('${id||''}')">ذخیره پژوهش</button>
+        </div>
+      `);
+    }
+    function saveResearch(id) {
+      const title = document.getElementById('rs_t').value.trim();
+      if (!title) return;
+      const obj = {
+        id: id || uid('res'), title,
+        domain: document.getElementById('rs_d').value.trim(),
+        status: 'فعال',
+        deadline: document.getElementById('rs_dl').value,
+        mainIssue: document.getElementById('rs_mi').value.trim(),
+        mainQuestion: document.getElementById('rs_mq').value.trim(),
+        hypotheses: document.getElementById('rs_hy').value.trim(),
+        sources: document.getElementById('rs_sr').value.trim(),
+        method: document.getElementById('rs_mt').value.trim(),
+        notes: document.getElementById('rs_nt').value.trim()
+      };
+      if (id) {
+        const i = STATE.researches.findIndex(x => x.id === id);
+        STATE.researches[i] = { ...STATE.researches[i], ...obj };
+      } else {
+        obj.steps = [{ id: uid('rs'), text: 'تدوین طرح پژوهش و گردآوری منابع', done: false }, { id: uid('rs'), text: 'نگارش نهایی', done: false }];
+        STATE.researches.push(obj);
+      }
+      saveState(); closeModal(); renderPage();
+    }
+
+    /* --- 13. SOCIAL ISSUES NOTEBOOK --- */
+    function renderSocialIssues() {
+      const q = UI.issueSearch.toLowerCase();
+      const items = STATE.socialIssues.filter(x => !q || x.title.toLowerCase().includes(q) || x.category.toLowerCase().includes(q));
+      return `
+        <div class="page-header">
+          <div><h2 class="page-title">۱۳. دفتر مسائل انسان و جامعه (قالب ۱۰ مرحله‌ای)</h2><p class="page-sub">ثبت، تحلیل اسلامی و فقهی، و پیوند مسائل واقعی جامعه به پژوهش‌ها</p></div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" style="width:200px;" placeholder="جست‌وجو در مسائل..." value="${esc(UI.issueSearch)}" oninput="UI.issueSearch=this.value;renderPage()" />
+            <button class="btn btn-green" onclick="openSocialIssueModal()">+ ثبت مسئله جدید</button>
+          </div>
+        </div>
+        ${items.map(s => `
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">${esc(s.title)}</h3>
+              <div style="display:flex;gap:6px;">
+                <span class="badge badge-gold">${esc(s.category)}</span>
+                <button class="btn btn-sm btn-danger" onclick="STATE.socialIssues=STATE.socialIssues.filter(x=>x.id!=='${s.id}');saveState();renderPage();">حذف</button>
+              </div>
+            </div>
+            <div class="grid grid-2" style="font-size:0.82rem;">
+              <div><strong>۱. پدیده چیست؟</strong> ${esc(s.f1)}</div>
+              <div><strong>۲. چه کسانی درگیرند؟</strong> ${esc(s.f2)}</div>
+              <div><strong>۳. شواهد و داده‌ها:</strong> ${esc(s.f3)}</div>
+              <div><strong>۴. علت‌های احتمالی:</strong> ${esc(s.f4)}</div>
+              <div><strong>۵. توضیح‌های رقیب:</strong> ${esc(s.f5)}</div>
+              <div><strong>۶. تحلیل از منظر اسلامی:</strong> ${esc(s.f6)}</div>
+              <div><strong>۷. ظرفیت فقهی مرتبط:</strong> ${esc(s.f7)}</div>
+              <div><strong>۸. راه‌حل‌های احتمالی:</strong> ${esc(s.f8)}</div>
+              <div><strong>۹. روش آزمون راه‌حل:</strong> ${esc(s.f9)}</div>
+              <div><strong>۱۰. نتیجه نهایی:</strong> ${esc(s.f10)}</div>
+            </div>
+          </div>
+        `).join('')}
+      `;
+    }
+    function openSocialIssueModal() {
+      openModal('ثبت مسئله اجتماعی جدید (۱۰ مرحله)', `
+        <div class="form-grid">
+          <div class="form-group"><label>عنوان مسئله</label><input id="si_t" /></div>
+          <div class="form-group"><label>دسته‌بندی</label><input id="si_c" value="جامعه و فرهنگ" /></div>
+          <div class="form-group"><label>۱. پدیده چیست؟</label><input id="si_1" /></div>
+          <div class="form-group"><label>۲. درگیران مسئله</label><input id="si_2" /></div>
+          <div class="form-group"><label>۳. شواهد و داده‌ها</label><input id="si_3" /></div>
+          <div class="form-group"><label>۴. علت‌های احتمالی</label><input id="si_4" /></div>
+          <div class="form-group"><label>۶. تحلیل اسلامی</label><input id="si_6" /></div>
+          <div class="form-group"><label>۷. ظرفیت فقهی</label><input id="si_7" /></div>
+          <div class="form-group full"><label>۸ تا ۱۰. راه‌حل، آزمون و نتیجه</label><textarea id="si_8"></textarea></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          <button class="btn btn-green" onclick="saveSocialIssue()">ذخیره مسئله</button>
+        </div>
+      `);
+    }
+    function saveSocialIssue() {
+      const title = document.getElementById('si_t').value.trim();
+      if (!title) return;
+      STATE.socialIssues.push({
+        id: uid('soc'), title, category: document.getElementById('si_c').value.trim(),
+        f1: document.getElementById('si_1').value, f2: document.getElementById('si_2').value,
+        f3: document.getElementById('si_3').value, f4: document.getElementById('si_4').value, f5: '',
+        f6: document.getElementById('si_6').value, f7: document.getElementById('si_7').value,
+        f8: document.getElementById('si_8').value, f9: '', f10: ''
+      });
+      saveState(); closeModal(); renderPage();
+    }
+
+    /* --- 14. LIBRARY --- */
+    function renderLibrary() {
+      const list = STATE.books.filter(b => UI.libraryFilterStatus === 'همه' || b.status === UI.libraryFilterStatus);
+      return `
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">۱۴. کتابخانه و مدیریت منابع (${STATE.books.length} کتاب)</h2>
+            <p class="page-sub">صف اولویت شما: ۱. معرفت‌شناسی (۵۰٪) ← ۲. مکتب امام راحل و شهید ← ۳. جامعه و تاریخ شهید مطهری</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select style="width:auto;" onchange="UI.libraryFilterStatus=this.value;renderPage()">
+              <option value="همه">همه وضعیت‌ها</option>
+              ${['در حال مطالعه','در صف مطالعه (کتاب بعدی)','در صف مطالعه (کتاب سوم)','شروع نشده','خوانده‌شده'].map(s => `<option ${s===UI.libraryFilterStatus?'selected':''}>${s}</option>`).join('')}
+            </select>
+            <button class="btn btn-green" onclick="openBookModal()">+ افزودن کتاب</button>
+          </div>
+        </div>
+        <div class="grid grid-2">
+          ${list.map(b => {
+            const pct = b.totalPages ? Math.min(100, Math.round((b.readPages / b.totalPages) * 100)) : 0;
+            return `
+              <div class="card" style="margin-bottom:0;${b.id==='b_maarefat'?'border-right:4px solid var(--gold);':''}">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">${esc(b.title)}</h3>
+                    <div style="font-size:0.78rem;color:var(--slate);">${esc(b.author)} • ${esc(b.domain)}</div>
+                  </div>
+                  <span class="badge ${b.status==='در حال مطالعه'?'badge-green':(b.status.includes('صف')?'badge-gold':'badge-navy')}">${esc(b.status)}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:4px;">
+                  <span>${b.readPages} از ${b.totalPages} صفحه</span>
+                  <strong>${pct}%</strong>
+                </div>
+                <div class="progress-track" style="margin-bottom:10px;"><div class="progress-fill" style="width:${pct}%"></div></div>
+                ${b.summary ? `<p style="font-size:0.8rem;color:var(--slate);margin-bottom:8px;">${esc(b.summary)}</p>` : ''}
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <input type="number" id="bp_${b.id}" value="10" min="1" style="width:66px;padding:4px 8px;" />
+                  <button class="btn btn-sm btn-green" onclick="quickAddBookPages('${b.id}','bp_${b.id}')">+ ثبت صفحه</button>
+                  <button class="btn btn-sm btn-danger" onclick="STATE.books=STATE.books.filter(x=>x.id!=='${b.id}');saveState();renderPage();">حذف</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function quickAddBookPages(bookId, inputId) {
+      const b = STATE.books.find(x => x.id === bookId);
+      const add = Number(document.getElementById(inputId)?.value || 10);
+      if (!b || add <= 0) return;
+      b.readPages = Math.min(b.totalPages, Number(b.readPages || 0) + add);
+      if (b.readPages >= b.totalPages) { b.status = 'خوانده‌شده'; showToast(`تبریک! کتاب «${b.title}» تکمیل شد.`); }
+      else { b.status = 'در حال مطالعه'; showToast(`${add} صفحه به «${b.title}» اضافه شد.`); }
+      if (b.id === 'b_maarefat') {
+        const ep = STATE.pillars.islamic.find(x => x.id === 'is3');
+        if (ep && b.totalPages) ep.progress = Math.round((b.readPages / b.totalPages) * 100);
+      }
+      saveState(); renderPage();
+    }
+
+    function openBookModal() {
+      openModal('افزودن کتاب به کتابخانه', `
+        <div class="form-grid">
+          <div class="form-group"><label>عنوان کتاب</label><input id="bk_t" /></div>
+          <div class="form-group"><label>نویسنده</label><input id="bk_a" /></div>
+          <div class="form-group"><label>حوزه علمی</label><select id="bk_d">${CATEGORIES.map(c => `<option>${c}</option>`).join('')}</select></div>
+          <div class="form-group"><label>تعداد کل صفحات</label><input id="bk_p" type="number" value="250" /></div>
+          <div class="form-group full"><label>خلاصه یا یادداشت</label><textarea id="bk_s"></textarea></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-outline" onclick="closeModal()">انصراف</button>
+          <button class="btn btn-green" onclick="saveNewBook()">ذخیره کتاب</button>
+        </div>
+      `);
+    }
+    function saveNewBook() {
+      const title = document.getElementById('bk_t').value.trim();
+      if (!title) return;
+      STATE.books.unshift({
+        id: uid('b'), title, author: document.getElementById('bk_a').value.trim(),
+        domain: document.getElementById('bk_d').value, priority: 'مهم', status: 'شروع نشده',
+        totalPages: Number(document.getElementById('bk_p').value || 200), readPages: 0,
+        summary: document.getElementById('bk_s').value.trim()
+      });
+      saveState(); closeModal(); renderPage();
+    }
+
+    /* --- 15. REPORTS --- */
+    function renderReports() {
+      const st = computeStats();
+      return `
+        <div class="page-header">
+          <div><h2 class="page-title">۱۵. سیستم ارزیابی و گزارش عملکرد</h2><p class="page-sub">تمامی اعداد و نمودارها بر اساس فعالیت‌ها و پیشرفت واقعی ثبت‌شده محاسبه می‌شوند.</p></div>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ چاپ گزارش تحلیلی</button>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">پیشرفت حوزه‌های علمی (%)</h3>
+            ${renderBarChartSVG([
+              { label: 'فقه', value: st.fiqhPct, labelVal: st.fiqhPct + '%', color: '#1b4d3e' },
+              { label: 'علوم اسلامی', value: st.islamicPct, labelVal: st.islamicPct + '%', color: '#0f1e36' },
+              { label: 'علوم اجتماعی', value: st.socialPct, labelVal: st.socialPct + '%', color: '#2b6cb0' },
+              { label: 'روش تحقیق', value: st.theoryPct, labelVal: st.theoryPct + '%', color: '#c8a45d' },
+              { label: 'پژوهش', value: st.researchPct, labelVal: st.researchPct + '%', color: '#7b341e' }
+            ])}
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">دقایق مطالعه ثبت‌شده به تفکیک حوزه</h3>
+            ${renderBarChartSVG(Object.entries(st.domainMinutes).map(([k, v]) => ({
+              label: k.split(' ')[0], value: v, labelVal: v + 'د', color: '#1b4d3e'
+            })))}
+          </div>
+        </div>
+      `;
+    }
+
+    /* --- 16. SETTINGS & FREE CLOUD SYNC --- */
+    function renderSettings() {
+      const s = STATE.settings;
+      const sqlCode = `create table if not exists roadmap_sync (\n  id text primary key,\n  payload jsonb not null,\n  updated_at timestamptz default now()\n);\nalter table roadmap_sync disable row level security;`;
+      return `
+        <div class="page-header">
+          <div><h2 class="page-title">۱۶. تنظیمات، پشتیبان‌گیری و اتصال به سرور رایگان</h2><p class="page-sub">مدیریت تاریخ شروع، ۵ برنامه ثابت، خروجی JSON و همگام‌سازی ابری (GitHub Gist و Supabase)</p></div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:12px;">⚙️ تنظیمات پایه برنامه</h3>
+            <div class="form-grid">
+              <div class="form-group"><label>تاریخ شروع رسمی برنامه (پیش‌فرض: فردا)</label><input id="st_start" type="date" value="${s.startDate}" /></div>
+              <div class="form-group"><label>سقف زمان آزاد روزانه (دقیقه)</label><input id="st_free" type="number" value="${s.dailyFreeMinutes}" /></div>
+            </div>
+            <button class="btn btn-green" style="margin-top:12px;" onclick="saveBaseSettings()">💾 ذخیره تنظیمات پایه</button>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:12px;">💾 پشتیبان‌گیری و بازنشانی</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="exportJSON()">⬇️ خروجی JSON</button>
+              <label class="btn btn-outline" style="margin:0;cursor:pointer;">⬆️ بازیابی JSON<input type="file" accept=".json" style="display:none;" onchange="importJSON(this)" /></label>
+              <button class="btn btn-gold" onclick="confirmResetTicksOnly()">🔄 صفر کردن تیک‌ها (با حفظ ساختار)</button>
+              <button class="btn btn-danger" onclick="confirmFullReset()">🗑️ بازنشانی کامل</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLOUD SYNC PANEL -->
+        <div class="card" style="border-right:4px solid var(--gold);">
+          <div class="card-header">
+            <h3 class="card-title">☁️ اتصال به سرور رایگان و همگام‌سازی ابری</h3>
+            <span class="badge badge-navy" id="syncStatusBadge">${esc(UI.syncStatus)}</span>
+          </div>
+          <p style="font-size:0.82rem;color:var(--slate);margin-bottom:12px;">
+            پیشنهاد سازگار با آی‌پی ایران: <strong>GitHub Gist</strong> (به همراه انتشار این فایل با نام <code>index.html</code> روی GitHub Pages).
+          </p>
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div class="form-group">
+              <label>سرویس ابری</label>
+              <select id="cl_prov" onchange="STATE.settings.cloudProvider=this.value;saveState();renderPage()">
+                <option value="gist" ${s.cloudProvider==='gist'?'selected':''}>GitHub Gist (پیشنهادی برای آی‌پی ایران)</option>
+                <option value="supabase" ${s.cloudProvider==='supabase'?'selected':''}>Supabase (دیتابیس PostgreSQL)</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end;">
+              <label class="switch-wrap" style="margin:0;">
+                <input type="checkbox" ${s.autoSync?'checked':''} onchange="STATE.settings.autoSync=this.checked;saveState();" />
+                <span>همگام‌سازی خودکار پس از هر تغییر</span>
+              </label>
+            </div>
+            ${s.cloudProvider === 'gist' ? `
+              <div class="form-group"><label>GitHub Personal Access Token (دارای دسترسی gist)</label><input id="cl_gt" type="password" value="${esc(s.gistToken)}" /></div>
+              <div class="form-group"><label>Gist ID (اگر خالی باشد خودکار ساخته می‌شود)</label><input id="cl_gid" value="${esc(s.gistId)}" /></div>
+            ` : `
+              <div class="form-group"><label>Supabase Project URL</label><input id="cl_su" value="${esc(s.supabaseUrl)}" placeholder="https://xxxx.supabase.co" /></div>
+              <div class="form-group"><label>Supabase Anon Key</label><input id="cl_sk" type="password" value="${esc(s.supabaseKey)}" /></div>
+              <div class="form-group full">
+                <label>کد SQL آماده برای ساخت جدول در Supabase</label>
+                <textarea readonly style="direction:ltr;font-family:monospace;font-size:0.78rem;">${sqlCode}</textarea>
+              </div>
+            `}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline" onclick="saveCloudConfig()">💾 ذخیره تنظیمات سرور</button>
+            <button class="btn btn-green" onclick="cloudPush(false)">⬆️ ارسال به سرور (Push)</button>
+            <button class="btn btn-primary" onclick="cloudPull()">⬇️ دریافت از سرور (Pull)</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveBaseSettings() {
+      STATE.settings.startDate = document.getElementById('st_start').value || addDays(todayISO(), 1);
+      STATE.settings.dailyFreeMinutes = Number(document.getElementById('st_free').value || 360);
+      saveState(); renderSidebar(); renderPage();
+      showToast('تنظیمات پایه ذخیره شد.');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(STATE, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `hawza-roadmap-backup-${todayISO()}.json`;
+      a.click();
+      showToast('فایل پشتیبان JSON دانلود شد.');
+    }
+
+    function importJSON(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.settings || !parsed.years) throw new Error('فرمت نامعتبر');
+          STATE = parsed; saveState(); renderSidebar(); renderPage();
+          showToast('اطلاعات با موفقیت بازیابی شد.');
+        } catch (err) { showToast('خطا در خواندن فایل JSON'); }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetTicksOnly() {
+      openConfirmModal('صفر کردن تیک‌ها با حفظ ساختار', 'تمام تیک‌های روزانه صفر می‌شوند اما کتاب‌ها، پژوهش‌ها و ساختار برنامه حفظ می‌گردند. ادامه می‌دهید؟', () => {
+        STATE.fixedLogs = {};
+        STATE.tasks.forEach(t => t.status = 'انجام‌نشده');
+        saveState(); renderPage(); showToast('تیک‌های روزانه صفر شدند.');
+      });
+    }
+
+    function confirmFullReset() {
+      openConfirmModal('بازنشانی کامل', 'تمام اطلاعات به حالت اولیه بازمی‌گردد. آیا مطمئن هستید؟', () => {
+        STATE = buildDefaultState();
+        UI.selectedDate = STATE.settings.startDate;
+        saveState(); renderSidebar(); renderPage(); showToast('سیستم بازنشانی شد.');
+      });
+    }
+
+    function saveCloudConfig() {
+      if (STATE.settings.cloudProvider === 'gist') {
+        STATE.settings.gistToken = document.getElementById('cl_gt').value.trim();
+        STATE.settings.gistId = document.getElementById('cl_gid').value.trim();
+      } else {
+        STATE.settings.supabaseUrl = document.getElementById('cl_su').value.trim();
+        STATE.settings.supabaseKey = document.getElementById('cl_sk').value.trim();
+      }
+      saveState(); showToast('تنظیمات سرور ذخیره شد.');
+    }
+
+    async function cloudPush(silent = false) {
+      const s = STATE.settings;
+      try {
+        UI.syncStatus = 'در حال ارسال...';
+        if (s.cloudProvider === 'gist') {
+          if (!s.gistToken) { if (!silent) showToast('ابتدا GitHub Token را وارد کنید.'); return; }
+          const url = s.gistId ? `https://api.github.com/gists/${s.gistId}` : 'https://api.github.com/gists';
+          const method = s.gistId ? 'PATCH' : 'POST';
+          const res = await fetch(url, {
+            method,
+            headers: { 'Authorization': `token ${s.gistToken}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ description: 'Hawza Scientific Roadmap Backup', public: false, files: { 'roadmap.json': { content: JSON.stringify(STATE) } } })
+          });
+          if (!res.ok) throw new Error('خطای GitHub API');
+          const data = await res.json();
+          if (!s.gistId && data.id) { s.gistId = data.id; saveState(); }
+        } else {
+          if (!s.supabaseUrl || !s.supabaseKey) { if (!silent) showToast('اطلاعات Supabase کامل نیست.'); return; }
+          const res = await fetch(`${s.supabaseUrl}/rest/v1/roadmap_sync`, {
+            method: 'POST',
+            headers: { 'apikey': s.supabaseKey, 'Authorization': `Bearer ${s.supabaseKey}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
+            body: JSON.stringify({ id: 'main', payload: STATE })
+          });
+          if (!res.ok) throw new Error('خطای Supabase');
+        }
+        UI.syncStatus = 'همگام‌سازی موفق ✓';
+        if (!silent) showToast('اطلاعات با موفقیت روی سرور ذخیره شد.');
+      } catch (e) {
+        UI.syncStatus = 'خطا در اتصال';
+        if (!silent) showToast('خطا در ارسال به سرور: ' + e.message);
+      }
+      const badge = document.getElementById('syncStatusBadge');
+      if (badge) badge.textContent = UI.syncStatus;
+    }
+
+    async function cloudPull() {
+      const s = STATE.settings;
+      try {
+        if (s.cloudProvider === 'gist') {
+          if (!s.gistToken || !s.gistId) { showToast('Token و Gist ID را وارد کنید.'); return; }
+          const res = await fetch(`https://api.github.com/gists/${s.gistId}`, { headers: { 'Authorization': `token ${s.gistToken}` } });
+          if (!res.ok) throw new Error('خطای دریافت از Gist');
+          const data = await res.json();
+          STATE = JSON.parse(data.files['roadmap.json'].content);
+        } else {
+          const res = await fetch(`${s.supabaseUrl}/rest/v1/roadmap_sync?id=eq.main`, { headers: { 'apikey': s.supabaseKey, 'Authorization': `Bearer ${s.supabaseKey}` } });
+          if (!res.ok) throw new Error('خطای دریافت از Supabase');
+          const rows = await res.json();
+          if (rows[0]?.payload) STATE = rows[0].payload;
+        }
+        saveState(); renderSidebar(); renderPage();
+        showToast('اطلاعات از سرور دریافت و بازیابی شد.');
+      } catch (e) {
+        showToast('خطا در دریافت از سرور: ' + e.message);
+      }
+    }
+
+    /* =========================================================================
+       7. BOOTSTRAP
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      UI.selectedDate = STATE.settings.startDate || addDays(todayISO(), 1);
+      renderSidebar();
+      renderPage();
+    });
+  </script>
+</body>
+</html>
