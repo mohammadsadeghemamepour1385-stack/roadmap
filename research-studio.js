@@ -56,12 +56,11 @@
   }
 
   function esc(str) {
-    return String(str == null ? '' : str)
-      .split('&').join('&')
-      .split('<').join('<')
-      .split('>').join('>')
-      .split('"').join('"')
-      .split("'").join(''');
+    const d = document.createElement('div');
+    d.textContent = str == null ? '' : String(str);
+    return d.innerHTML
+      .split(String.fromCharCode(34)).join('&' + 'quot;')
+      .split(String.fromCharCode(39)).join('&' + '#39;');
   }
 
   /* ------------------------- Seed Default Research ------------------------ */
