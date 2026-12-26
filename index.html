@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
-<head>
+  <head>
+    <link rel="stylesheet" href="research-studio.css">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نقشه راه علمی و طلبگی؛ از مبانی تا نظریه‌پردازی و حل مسائل جامعه</title>
@@ -1185,13 +1186,14 @@
           social: () => renderPillarPage('social', '۹. محور سوم: علوم انسانی و اجتماعی', 'شناخت دقیق جامعه، فرهنگ، خانواده و تحولات نسل جدید'),
           theory: () => renderPillarPage('theory', '۱۰. محور چهارم: روش تحقیق و نظریه‌پردازی', 'توانمندسازی در پژوهش میدانی، مدل‌سازی مفهومی و نظریه‌پردازی'),
           skills: renderSkills,
-          research: renderResearch,
+          research: () => '<div id="research-studio-root"></div>',
           issues: renderSocialIssues,
           library: renderLibrary,
           reports: renderReports,
           settings: renderSettings
         };
         root.innerHTML = (map[UI.page] || renderDashboard)();
+        if (UI.page === 'research' && window.ResearchStudio) window.ResearchStudio.mount('#research-studio-root');
       } catch (err) {
         root.innerHTML = `<div class="card alert-danger">خطا در نمایش صفحه: ${esc(err.message)}</div>`;
       }
@@ -2759,5 +2761,6 @@
       renderPage();
     });
   </script>
+<script src="research-studio.js"></script>
 </body>
 </html>
