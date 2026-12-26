@@ -47,9 +47,9 @@
     try { return new Intl.DateTimeFormat('fa-IR').format(new Date()); }
     catch { return new Date().toISOString().slice(0, 10); }
   };
-  const esc = (str) => String(str == null ? '' : str)
+     const esc = (str) => String(str == null ? '' : str)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    .replace(/"/g, '&quot;').replace(new RegExp("'", 'g'), '&#39;');
 
   /* ------------------------- Seed Default Research ------------------------ */
   function createDefaultState() {
