@@ -64,7 +64,7 @@
     return merged.reduce(function (sum, iv) { return sum + (iv[1] - iv[0] + 1); }, 0);
   }
 
-  function ensureData() {
+  if (typeof STATE === 'undefined' || !STATE) return;
     if (!window.STATE) return;
     if (!Array.isArray(STATE.books)) STATE.books = [];
     if (!STATE.monthlyMainBooks || typeof STATE.monthlyMainBooks !== 'object') {
