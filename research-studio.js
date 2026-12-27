@@ -263,7 +263,8 @@
   }
 
   /* ------------------------- State Management ----------------------------- */
-  let state = loadState();
+   let state = null;
+state = loadState();
   let ui = {
     tab: 'dashboard',
     pathView: 'flow',
