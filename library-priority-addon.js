@@ -1,6 +1,6 @@
 /* ==========================================================================
    Integrated Book Library, Multi-Round History, Monthly Reading Plan
-   & Dashboard Reading Analytics (library-priority-addon.js v2)
+   & Dashboard Reading Analytics (library-priority-addon.js v4)
    ========================================================================== */
 (function () {
   'use strict';
@@ -21,9 +21,9 @@
   };
 
   const LIB_UI = {
-    viewMode: 'card',        // 'card' | 'list'
+    viewMode: 'card',
     search: '',
-    filterPriority: 'all',   // 'all' | '1' | '2' | '3' | '0'
+    filterPriority: 'all',
     filterStatus: 'همه',
     showArchived: false,
     detailBookId: null,
@@ -51,7 +51,7 @@
       intervals.push([f, t]);
     });
     intervals.sort(function (a, b) { return a[0] - b[0]; });
-    let merged = [intervals[0].slice()];
+    const merged = [intervals[0].slice()];
     for (let i = 1; i < intervals.length; i++) {
       const cur = intervals[i];
       const last = merged[merged.length - 1];
@@ -64,8 +64,8 @@
     return merged.reduce(function (sum, iv) { return sum + (iv[1] - iv[0] + 1); }, 0);
   }
 
-  if (typeof STATE === 'undefined' || !STATE) return;
-    if (!window.STATE) return;
+  function ensureData() {
+    if (typeof STATE === 'undefined' || !STATE) return;
     if (!Array.isArray(STATE.books)) STATE.books = [];
     if (!STATE.monthlyMainBooks || typeof STATE.monthlyMainBooks !== 'object') {
       STATE.monthlyMainBooks = {};
@@ -288,13 +288,14 @@
   }
 
   function getMonthKey(year, month) {
-    const y = year || (UI && UI.selectedYear) || (STATE.settings && STATE.settings.currentYear) || 1;
-    const m = month || (UI && UI.selectedMonth) || (STATE.settings && STATE.settings.currentMonth) || 1;
+    const y = year || (typeof UI !== 'undefined' && UI && UI.selectedYear) || (typeof STATE !== 'undefined' && STATE && STATE.settings && STATE.settings.currentYear) || 1;
+    const m = month || (typeof UI !== 'undefined' && UI && UI.selectedMonth) || (typeof STATE !== 'undefined' && STATE && STATE.settings && STATE.settings.currentMonth) || 1;
     return y + '-' + m;
   }
 
   function getMonthlyMainBook(year, month) {
     ensureData();
+    if (typeof STATE === 'undefined' || !STATE) return null;
     const key = getMonthKey(year, month);
     const savedId = STATE.monthlyMainBooks[key];
     if (savedId === '__NONE__') return null;
@@ -312,7 +313,7 @@
   function getCurrentMonthReadingStats() {
     ensureData();
     const today = todayISO();
-    const ymPrefix = today.slice(0, 7); // YYYY-MM
+    const ymPrefix = today.slice(0, 7);
     let todayPages = 0;
     let monthPages = 0;
     let totalCompletedRounds = 0;
@@ -320,7 +321,7 @@
     let completedBooks = 0;
     const byDate = {};
 
-    STATE.books.forEach(function (b) {
+    (STATE.books || []).forEach(function (b) {
       if (!b.archived) {
         if (b.status === 'در انتظار مطالعه') waitingCount += 1;
         if (b.status === 'مطالعه‌شده' || (b.completedCount || 0) > 0) completedBooks += 1;
@@ -359,7 +360,6 @@
     };
   }
 
-  /* -------------------- Expose Shared Manager ----------------------------- */
   window.ReadingManager = {
     BOOK_STATUSES: BOOK_STATUSES,
     PRIORITY_MAP: PRIORITY_MAP,
@@ -376,10 +376,10 @@
   };
 
   window.getPriorityOneBook = function () {
+    if (typeof STATE === 'undefined' || !STATE || !STATE.settings) return null;
     return getMonthlyMainBook(STATE.settings.currentYear, STATE.settings.currentMonth);
   };
 
-  /* -------------------- Book Actions -------------------------------------- */
   window.rmSetMonthlyBook = function (bookId, year, month) {
     ensureData();
     const key = getMonthKey(year, month);
@@ -470,7 +470,6 @@
     });
   };
 
-  /* -------------------- Add / Edit Book Modal ----------------------------- */
   window.openBookModal = function (bookId) {
     ensureData();
     const b = bookId
@@ -573,7 +572,6 @@
     showToast('اطلاعات کتاب با موفقیت ذخیره شد.');
   };
 
-  /* -------------------- Add / Edit Reading Log Modal ---------------------- */
   window.rmOpenLogModal = function (bookId, roundId, logId) {
     ensureData();
     const book = STATE.books.find(function (b) { return b.id === bookId; });
@@ -605,21 +603,27 @@
   };
 
   window.rmUpdateCalcPages = function () {
-    const f = Number(document.getElementById('rl_from')?.value || 0);
-    const t = Number(document.getElementById('rl_to')?.value || 0);
+    const fEl = document.getElementById('rl_from');
+    const tEl = document.getElementById('rl_to');
     const out = document.getElementById('rl_calc');
+    const f = Number(fEl ? fEl.value : 0);
+    const t = Number(tEl ? tEl.value : 0);
     if (out) {
       out.value = (f >= 1 && t >= f) ? ((t - f + 1) + ' صفحه') : 'بازه نامعتبر';
     }
   };
 
   window.rmSubmitLogModal = function (bookId, roundId, logId, allowOverlap) {
+    const dEl = document.getElementById('rl_date');
+    const fEl = document.getElementById('rl_from');
+    const tEl = document.getElementById('rl_to');
+    const nEl = document.getElementById('rl_note');
     const payload = {
       id: logId || null,
-      date: document.getElementById('rl_date')?.value || todayISO(),
-      fromPage: Number(document.getElementById('rl_from')?.value || 0),
-      toPage: Number(document.getElementById('rl_to')?.value || 0),
-      note: document.getElementById('rl_note')?.value || ''
+      date: (dEl && dEl.value) ? dEl.value : todayISO(),
+      fromPage: Number(fEl ? fEl.value : 0),
+      toPage: Number(tEl ? tEl.value : 0),
+      note: nEl ? nEl.value : ''
     };
     const res = addOrUpdateLog(bookId, roundId, payload, allowOverlap);
     if (!res.ok && res.overlap) {
@@ -657,7 +661,6 @@
     });
   };
 
-  /* -------------------- Book Detail & History View ------------------------ */
   function renderBookDetailView(book) {
     const round = book.rounds.find(function (r) { return r.id === LIB_UI.detailRoundId; }) || getActiveRound(book);
     const st = getRoundStats(book, round);
@@ -691,7 +694,6 @@
         '</div>' +
       '</div>' +
 
-      /* Rounds Tabs */
       '<div class="card">' +
         '<div class="card-header">' +
           '<h3 class="card-title">🔁 دوره‌های مطالعه این کتاب (' + book.rounds.length + ' دوره • تکمیل‌شده: ' + (book.completedCount || 0) + ' بار • کل صفحات تمام دوره‌ها: ' + totalAllRoundsPages + ')</h3>' +
@@ -705,7 +707,6 @@
         '</div>' +
       '</div>' +
 
-      /* Round KPIs */
       '<div class="grid grid-4" style="margin-bottom:18px;">' +
         '<div class="kpi-card green">' +
           '<span class="kpi-label">پیشرفت نوبت ' + round.roundNumber + '</span>' +
@@ -730,7 +731,6 @@
         '</div>' +
       '</div>' +
 
-      /* Progress Chart */
       '<div class="card">' +
         '<div class="card-header"><h3 class="card-title">📊 نمودار روند مطالعه نوبت ' + round.roundNumber + '</h3></div>' +
         (chartItems.length
@@ -738,7 +738,6 @@
           : '<p style="font-size:0.84rem;color:var(--slate);">هنوز رکورد مطالعه‌ای برای این نوبت ثبت نشده است.</p>') +
       '</div>' +
 
-      /* Daily History Table */
       '<div class="card">' +
         '<div class="card-header">' +
           '<h3 class="card-title">📅 تاریخچه روزانه مطالعه (نوبت ' + round.roundNumber + ')</h3>' +
@@ -775,7 +774,6 @@
     );
   }
 
-  /* -------------------- Override Library Page ----------------------------- */
   window.renderLibrary = function () {
     ensureData();
     if (LIB_UI.detailBookId) {
@@ -815,7 +813,6 @@
         '</div>' +
       '</div>' +
 
-      /* Search & Filters Bar */
       '<div class="card" style="padding:12px 14px;">' +
         '<div class="grid grid-4" style="gap:10px;align-items:center;">' +
           '<input type="text" placeholder="جست‌وجو (عنوان، نویسنده، مترجم)..." value="' + esc(LIB_UI.search) + '" oninput="rmSetLibFilter(\'search\',this.value)" />' +
@@ -901,7 +898,6 @@
     );
   };
 
-  /* -------------------- Monthly Reading Plan Injection -------------------- */
   const origRenderMonthly = window.renderMonthly;
   window.renderMonthly = function () {
     ensureData();
@@ -963,10 +959,12 @@
         '</div>' +
       '</div>';
 
-    return baseHtml.replace('<div class="card"', monthlySection + '<div class="card"');
+    if (baseHtml.indexOf('<div class="card"') !== -1) {
+      return baseHtml.replace('<div class="card"', monthlySection + '<div class="card"');
+    }
+    return monthlySection + baseHtml;
   };
 
-  /* -------------------- Dashboard Reading Summary & Trend ----------------- */
   const origRenderDashboard = window.renderDashboard;
   window.renderDashboard = function () {
     ensureData();
@@ -1014,6 +1012,9 @@
         renderBarChartSVG(ms.dailySeries) +
       '</div>';
 
-    return baseHtml.replace('<!-- ACTIVE READING QUEUE & RESEARCH SPOTLIGHT -->', dashReadingCard + '<!-- ACTIVE READING QUEUE & RESEARCH SPOTLIGHT -->');
+    if (baseHtml.indexOf('<!-- ACTIVE READING QUEUE & RESEARCH SPOTLIGHT -->') !== -1) {
+      return baseHtml.replace('<!-- ACTIVE READING QUEUE & RESEARCH SPOTLIGHT -->', dashReadingCard + '<!-- ACTIVE READING QUEUE & RESEARCH SPOTLIGHT -->');
+    }
+    return baseHtml + dashReadingCard;
   };
 })();
