@@ -1,0 +1,409 @@
+/* ==========================================================================
+   Modern Scholarly Luxury Skin — Emerald & Antique Gold (modern-skin.css v1)
+   ========================================================================== */
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+
+:root {
+  --navy: #0f1f2e;
+  --navy-deep: #09141f;
+  --green: #0f6b56;
+  --green-light: #158068;
+  --gold: #c89b3c;
+  --gold-soft: #f6ebd1;
+  --cream: #f4f6f4;
+  --white: #ffffff;
+  --slate: #526273;
+  --border: rgba(15, 31, 46, 0.09);
+  --shadow-sm: 0 2px 8px rgba(15, 31, 46, 0.04), 0 1px 2px rgba(15, 31, 46, 0.03);
+  --shadow-md: 0 10px 28px rgba(15, 31, 46, 0.07), 0 2px 6px rgba(15, 31, 46, 0.04);
+  --shadow-lg: 0 20px 45px rgba(15, 31, 46, 0.14);
+  --radius-card: 18px;
+  --radius-sm: 11px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* -------------------- Base & Background -------------------- */
+html, body, button, input, select, textarea {
+  font-family: 'Vazirmatn', 'IRANSans', Tahoma, system-ui, sans-serif !important;
+}
+
+body {
+  background-color: #f3f5f3 !important;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(15, 107, 86, 0.07), transparent 34%),
+    radial-gradient(circle at 88% 92%, rgba(200, 155, 60, 0.09), transparent 36%) !important;
+  background-attachment: fixed !important;
+  color: #162533;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 31, 46, 0.18);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 107, 86, 0.45);
+}
+
+/* -------------------- Sidebar -------------------- */
+aside, .sidebar {
+  background: linear-gradient(175deg, #0c1b29 0%, #102536 52%, #0d2b2b 100%) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: -6px 0 30px rgba(9, 20, 31, 0.18) !important;
+}
+
+aside .brand, .sidebar .brand, .sidebar-header {
+  border-bottom: 1px solid rgba(200, 155, 60, 0.18) !important;
+  padding-bottom: 16px !important;
+}
+
+aside .brand h1, .sidebar .brand h1, .sidebar-title {
+  background: linear-gradient(90deg, #f3d58d 0%, #ffffff 65%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.2px;
+}
+
+aside .nav-item, .sidebar .nav-item, .nav-btn {
+  border-radius: 12px !important;
+  transition: all 0.22s var(--ease) !important;
+  position: relative;
+  margin-bottom: 3px;
+}
+
+aside .nav-item:hover, .sidebar .nav-item:hover, .nav-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  transform: translateX(-3px);
+}
+
+aside .nav-item.active, .sidebar .nav-item.active, .nav-btn.active {
+  background: linear-gradient(135deg, #137860 0%, #0d5444 100%) !important;
+  box-shadow: 0 6px 18px rgba(15, 107, 86, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+
+/* -------------------- Topbar (Frosted Glass) -------------------- */
+header, .topbar, .main-header {
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  border-bottom: 1px solid rgba(15, 31, 46, 0.07) !important;
+  box-shadow: 0 4px 20px rgba(15, 31, 46, 0.04) !important;
+}
+
+/* -------------------- Page Header -------------------- */
+.page-header {
+  margin-bottom: 20px !important;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(15, 31, 46, 0.06);
+}
+
+.page-title {
+  font-weight: 800 !important;
+  color: var(--navy) !important;
+  letter-spacing: -0.3px;
+}
+
+.page-sub {
+  color: var(--slate) !important;
+  line-height: 1.7;
+}
+
+/* -------------------- Cards & KPI Cards -------------------- */
+.card, .rs-card, .rs-topbar {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease), border-color 0.25s var(--ease) !important;
+}
+
+.card:hover, .rs-card:hover {
+  box-shadow: var(--shadow-md) !important;
+  border-color: rgba(15, 107, 86, 0.18) !important;
+}
+
+.card-header {
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px dashed rgba(15, 31, 46, 0.08);
+}
+
+.card-title {
+  font-weight: 700 !important;
+  color: var(--navy) !important;
+}
+
+.kpi-card {
+  background: linear-gradient(160deg, #ffffff 0%, #f8faf9 100%) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease) !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--navy), rgba(15, 31, 46, 0.25));
+  opacity: 0.7;
+}
+
+.kpi-card.green::before {
+  background: linear-gradient(90deg, #10b981, #0f6b56);
+  opacity: 1;
+}
+
+.kpi-card.gold::before {
+  background: linear-gradient(90deg, #e5b85b, #b68423);
+  opacity: 1;
+}
+
+.kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md) !important;
+}
+
+.kpi-val {
+  font-weight: 800 !important;
+  letter-spacing: -0.5px;
+}
+
+/* -------------------- Progress Bars -------------------- */
+.progress-track {
+  height: 9px !important;
+  background: rgba(15, 31, 46, 0.08) !important;
+  border-radius: 99px !important;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0f6b56 0%, #1ea884 60%, #c89b3c 100%) !important;
+  border-radius: 99px !important;
+  transition: width 0.55s var(--ease) !important;
+}
+
+/* -------------------- Buttons -------------------- */
+.btn, .rs-btn {
+  border-radius: var(--radius-sm) !important;
+  font-weight: 600 !important;
+  transition: all 0.2s var(--ease) !important;
+  cursor: pointer;
+  letter-spacing: -0.1px;
+}
+
+.btn:hover, .rs-btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active, .rs-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-green, .rs-btn-primary {
+  background: linear-gradient(135deg, #137d64 0%, #0d5847 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(15, 107, 86, 0.28) !important;
+}
+
+.btn-green:hover, .rs-btn-primary:hover {
+  box-shadow: 0 7px 20px rgba(15, 107, 86, 0.38) !important;
+  filter: brightness(1.05);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #1b3650 0%, #0f1f2e 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(15, 31, 46, 0.22) !important;
+}
+
+.btn-gold, .rs-btn-accent {
+  background: linear-gradient(135deg, #d7aa4b 0%, #b58325 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(200, 155, 60, 0.32) !important;
+}
+
+.btn-gold:hover, .rs-btn-accent:hover {
+  box-shadow: 0 7px 20px rgba(200, 155, 60, 0.42) !important;
+  filter: brightness(1.05);
+}
+
+.btn-outline {
+  background: #ffffff !important;
+  color: var(--navy) !important;
+  border: 1px solid rgba(15, 31, 46, 0.15) !important;
+  box-shadow: 0 1px 3px rgba(15, 31, 46, 0.04) !important;
+}
+
+.btn-outline:hover {
+  border-color: var(--green) !important;
+  color: var(--green) !important;
+  background: rgba(15, 107, 86, 0.04) !important;
+}
+
+.btn-danger, .rs-btn-danger {
+  background: linear-gradient(135deg, #dc4c4c 0%, #b91c1c 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.24) !important;
+}
+
+/* -------------------- Tabs (Modern Segmented Pills) -------------------- */
+.tabs, .rs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: rgba(15, 31, 46, 0.045);
+  padding: 6px !important;
+  border-radius: 14px !important;
+  border: 1px solid rgba(15, 31, 46, 0.06) !important;
+}
+
+.tab-btn, .rs-tab {
+  border-radius: 10px !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--slate) !important;
+  font-weight: 600 !important;
+  transition: all 0.2s var(--ease) !important;
+}
+
+.tab-btn:hover, .rs-tab:hover {
+  background: rgba(255, 255, 255, 0.7) !important;
+  color: var(--navy) !important;
+}
+
+.tab-btn.active, .rs-tab.active {
+  background: linear-gradient(135deg, #137d64 0%, #0d5847 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(15, 107, 86, 0.26) !important;
+}
+
+/* -------------------- Badges -------------------- */
+.badge {
+  border-radius: 99px !important;
+  padding: 3px 10px !important;
+  font-weight: 700 !important;
+  font-size: 0.74rem !important;
+  letter-spacing: 0;
+}
+
+.badge-gold {
+  background: rgba(200, 155, 60, 0.16) !important;
+  color: #8c6211 !important;
+  border: 1px solid rgba(200, 155, 60, 0.35) !important;
+}
+
+.badge-green {
+  background: rgba(15, 107, 86, 0.12) !important;
+  color: #0c5947 !important;
+  border: 1px solid rgba(15, 107, 86, 0.24) !important;
+}
+
+.badge-navy {
+  background: rgba(15, 31, 46, 0.08) !important;
+  color: #1c3144 !important;
+  border: 1px solid rgba(15, 31, 46, 0.14) !important;
+}
+
+.badge-danger {
+  background: rgba(220, 38, 38, 0.11) !important;
+  color: #b91c1c !important;
+  border: 1px solid rgba(220, 38, 38, 0.24) !important;
+}
+
+/* -------------------- Inputs, Selects & Textareas -------------------- */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="time"],
+input[type="search"],
+select,
+textarea {
+  border-radius: 11px !important;
+  border: 1.5px solid rgba(15, 31, 46, 0.13) !important;
+  background-color: #ffffff !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none !important;
+  border-color: var(--green) !important;
+  box-shadow: 0 0 0 3.5px rgba(15, 107, 86, 0.14) !important;
+}
+
+/* -------------------- Tables -------------------- */
+table {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+thead tr {
+  background: linear-gradient(180deg, #f3f6f5 0%, #eaeff0 100%) !important;
+  color: var(--navy) !important;
+}
+
+tbody tr {
+  transition: background-color 0.16s ease;
+}
+
+tbody tr:hover {
+  background-color: rgba(15, 107, 86, 0.04) !important;
+}
+
+/* -------------------- Modals & Toast -------------------- */
+.modal-overlay, .modal-backdrop {
+  background: rgba(9, 20, 31, 0.48) !important;
+  backdrop-filter: blur(6px) !important;
+}
+
+.modal, .modal-box, .modal-content {
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow: var(--shadow-lg) !important;
+  animation: skinPopIn 0.24s var(--ease);
+}
+
+@keyframes skinPopIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.toast, #toast {
+  border-radius: 14px !important;
+  background: linear-gradient(135deg, #0f1f2e 0%, #134a3d 100%) !important;
+  box-shadow: 0 12px 30px rgba(9, 20, 31, 0.28) !important;
+  border: 1px solid rgba(200, 155, 60, 0.35) !important;
+}
+
+/* -------------------- Research Studio Polish -------------------- */
+#research-studio-root .rs-topbar {
+  padding: 14px 18px !important;
+  background: linear-gradient(135deg, #ffffff 0%, #f7faf8 100%) !important;
+  border-right: 4px solid var(--green) !important;
+}
+
+#research-studio-root select {
+  font-weight: 700;
+  color: var(--navy);
+}
