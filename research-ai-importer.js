@@ -1,9 +1,10 @@
 /* ==========================================================================
-   AI Research Plan Importer for Research Studio (research-ai-importer.js v1)
-   Supports JSON file upload & direct paste, auto-normalizes IDs & relations
+   AI Research Plan Importer & Delete Research Button (research-ai-importer.js v2)
    ========================================================================== */
 (function () {
   'use strict';
+
+  const FENCE = String.fromCharCode(96, 96, 96);
 
   function uid(prefix) {
     return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
@@ -19,6 +20,14 @@
 
   function safeStr(v) {
     return v == null ? '' : String(v).trim();
+  }
+
+  function notify(msg) {
+    if (typeof showToast === 'function') {
+      showToast(msg);
+    } else {
+      alert(msg);
+    }
   }
 
   function getPromptTemplate() {
@@ -66,11 +75,10 @@
     const text = safeStr(raw);
     if (!text) return '';
 
-    // Remove markdown code fences if present
-    const fenceStart = text.indexOf('```');
+    const fenceStart = text.indexOf(FENCE);
     if (fenceStart !== -1) {
       const firstNewline = text.indexOf('\n', fenceStart);
-      const fenceEnd = text.lastIndexOf('```');
+      const fenceEnd = text.lastIndexOf(FENCE);
       if (firstNewline !== -1 && fenceEnd > firstNewline) {
         return text.slice(firstNewline + 1, fenceEnd).trim();
       }
@@ -93,7 +101,6 @@
       throw new Error('فیلد title (عنوان پژوهش) در فایل JSON یافت نشد.');
     }
 
-    // 1. Normalize sources and build ID/title map
     const srcIdMap = {};
     const srcTitleMap = {};
     const sources = (Array.isArray(srcObj.sources) ? srcObj.sources : []).map(function (s, idx) {
@@ -127,7 +134,6 @@
       return out;
     }
 
-    // 2. Normalize axes and questions
     const axisIdMap = {};
     const qIdMap = {};
     const axes = (Array.isArray(srcObj.axes) ? srcObj.axes : []).map(function (ax, aIdx) {
@@ -171,7 +177,6 @@
       };
     });
 
-    // 3. Normalize stages (or auto-generate from axes if omitted)
     let stages = [];
     if (Array.isArray(srcObj.stages) && srcObj.stages.length) {
       stages = srcObj.stages.map(function (st, idx) {
@@ -234,16 +239,71 @@
     };
   }
 
+  /* -------------------- Delete Active Research ---------------------------- */
+  window.rsDeleteActiveResearch = function () {
+    if (!window.ResearchStudio || typeof window.ResearchStudio.exportData !== 'function') {
+      notify('ماژول دفتر پژوهش در دسترس نیست.');
+      return;
+    }
+
+    const studioData = window.ResearchStudio.exportData();
+    if (!studioData || !Array.isArray(studioData.researches) || !studioData.researches.length) return;
+
+    const active = studioData.researches.find(function (r) {
+      return r.id === studioData.activeResearchId;
+    }) || studioData.researches[0];
+
+    function performDelete() {
+      if (studioData.researches.length > 1) {
+        studioData.researches = studioData.researches.filter(function (r) { return r.id !== active.id; });
+        studioData.activeResearchId = studioData.researches[0].id;
+      } else {
+        const fresh = {
+          id: uid('res'),
+          title: 'پژوهش جدید',
+          problem: '',
+          mainQuestion: '',
+          hypothesis: '',
+          methodology: '',
+          startDate: todayFa(),
+          dueDate: '',
+          status: 'طرح مسئله',
+          pipelineDone: [false, false, false, false, false, false, false, false, false, false],
+          conclusion: '',
+          stages: [],
+          sources: [],
+          axes: [],
+          slips: []
+        };
+        studioData.researches = [fresh];
+        studioData.activeResearchId = fresh.id;
+      }
+      window.ResearchStudio.importData(studioData);
+      notify('پژوهش «' + active.title + '» حذف شد.');
+    }
+
+    const msg = studioData.researches.length > 1
+      ? 'آیا از حذف کامل پژوهش «' + active.title + '» (به‌همراه محورها، منابع و فیش‌های آن) مطمئن هستید؟'
+      : 'این تنها پژوهش موجود است. با حذف آن، یک پژوهش خالی جایگزین می‌شود. ادامه می‌دهید؟';
+
+    if (typeof openConfirmModal === 'function') {
+      openConfirmModal('حذف پژوهش', msg, performDelete, 'بله، حذف شود');
+    } else if (window.confirm(msg)) {
+      performDelete();
+    }
+  };
+
+  /* -------------------- AI Prompt & Import Actions ------------------------ */
   window.rsCopyAiPrompt = function () {
     const promptText = getPromptTemplate();
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(promptText).then(function () {
-        if (typeof showToast === 'function') showToast('پرامپت استاندارد کپی شد؛ عنوان مقاله را جایگزین کنید و به هوش مصنوعی بدهید.');
+        notify('پرامپت استاندارد کپی شد؛ عنوان مقاله را جایگزین کنید و به هوش مصنوعی بدهید.');
       }).catch(function () {
-        prompt('متن زیر را کپی کنید:', promptText);
+        window.prompt('متن زیر را کپی کنید:', promptText);
       });
     } else {
-      prompt('متن زیر را کپی کنید:', promptText);
+      window.prompt('متن زیر را کپی کنید:', promptText);
     }
   };
 
@@ -262,16 +322,18 @@
 
   window.rsRunAiImport = function () {
     if (!window.ResearchStudio || typeof window.ResearchStudio.exportData !== 'function') {
-      if (typeof showToast === 'function') showToast('ماژول دفتر پژوهش در دسترس نیست.');
+      notify('ماژول دفتر پژوهش در دسترس نیست.');
       return;
     }
 
-    const raw = document.getElementById('rs_ai_json_input')?.value || '';
-    const mode = document.getElementById('rs_ai_mode')?.value || 'new';
+    const area = document.getElementById('rs_ai_json_input');
+    const modeEl = document.getElementById('rs_ai_mode');
+    const raw = area ? area.value : '';
+    const mode = modeEl ? modeEl.value : 'new';
     const jsonText = extractJsonText(raw);
 
     if (!jsonText) {
-      if (typeof showToast === 'function') showToast('ابتدا فایل JSON را انتخاب کنید یا خروجی هوش مصنوعی را در کادر بچسبانید.');
+      notify('ابتدا فایل JSON را انتخاب کنید یا خروجی هوش مصنوعی را در کادر بچسبانید.');
       return;
     }
 
@@ -316,9 +378,7 @@
     if (typeof closeModal === 'function') closeModal();
 
     const totalQs = normalized.axes.reduce(function (s, a) { return s + a.questions.length; }, 0);
-    if (typeof showToast === 'function') {
-      showToast('پژوهش «' + normalized.title + '» با ' + normalized.axes.length + ' محور، ' + totalQs + ' سؤال و ' + normalized.sources.length + ' منبع ساخته شد.');
-    }
+    notify('پژوهش «' + normalized.title + '» با ' + normalized.axes.length + ' محور، ' + totalQs + ' سؤال و ' + normalized.sources.length + ' منبع ساخته شد.');
   };
 
   window.rsOpenAiImportModal = function () {
@@ -357,27 +417,39 @@
     );
   };
 
-  function injectImportButton() {
+  /* -------------------- Inject Buttons into Research Topbar --------------- */
+  function injectButtons() {
     const actionsBar = document.querySelector('#research-studio-root .rs-topbar .rs-actions');
-    if (!actionsBar || document.getElementById('rs-btn-ai-import')) return;
+    if (!actionsBar) return;
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'rs-btn-ai-import';
-    btn.className = 'rs-btn rs-btn-accent';
-    btn.textContent = '🤖 ورود از هوش مصنوعی';
-    btn.addEventListener('click', window.rsOpenAiImportModal);
-    actionsBar.insertBefore(btn, actionsBar.firstChild);
+    if (!document.getElementById('rs-btn-ai-import')) {
+      const btnAi = document.createElement('button');
+      btnAi.type = 'button';
+      btnAi.id = 'rs-btn-ai-import';
+      btnAi.className = 'rs-btn rs-btn-accent';
+      btnAi.textContent = '🤖 ورود از هوش مصنوعی';
+      btnAi.addEventListener('click', window.rsOpenAiImportModal);
+      actionsBar.insertBefore(btnAi, actionsBar.firstChild);
+    }
+
+    if (!document.getElementById('rs-btn-del-research')) {
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.id = 'rs-btn-del-research';
+      btnDel.className = 'rs-btn rs-btn-danger';
+      btnDel.textContent = '🗑️ حذف پژوهش';
+      btnDel.addEventListener('click', window.rsDeleteActiveResearch);
+      actionsBar.appendChild(btnDel);
+    }
   }
 
   function startObserver() {
-    injectImportButton();
-    const target = document.getElementById('appContent') || document.body;
-    if (!target || typeof MutationObserver === 'undefined') return;
-    const obs = new MutationObserver(function () {
-      injectImportButton();
-    });
-    obs.observe(target, { childList: true, subtree: true });
+    injectButtons();
+    if (document.body && typeof MutationObserver !== 'undefined') {
+      const obs = new MutationObserver(injectButtons);
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+    setInterval(injectButtons, 800);
   }
 
   if (document.readyState === 'loading') {
